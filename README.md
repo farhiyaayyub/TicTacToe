@@ -1,50 +1,18 @@
 # Tic Tac Toe (Chalkboard)
 
 Two-player online Tic-Tac-Toe in HTML5, CSS and JavaScript. Two browser windows stay in sync
-through the instructor's servlets (`createGame`, `move`, `reset`, `check`, `board`) running on
-Payara 5.
-
-## What is in `TicTacToeServer 3.war`
-
-This is the only file to deploy and submit. It is not stored in this repository (it is a build
-output), so it is submitted separately. It has:
-
-| Part | From |
-|---|---|
-| `WEB-INF/classes/com/tic/tac/toe/server/*` (servlets), `WEB-INF/lib/*.jar` | the instructor's `TicTacToeServer 3.war` |
-| `index.html`, `css/`, `js/`, `fonts/`, `images/`, `favicon.svg` | this project's `WebContent/` |
-| `WEB-INF/web.xml` | this project's `WebContent/WEB-INF/web.xml`: the instructor's servlet mappings, with `index.html` as the start page |
-
-The `WebContent/` folder alone has no servlets, so it does not run on Payara by itself.
+through the game servlets (`createGame`, `move`, `reset`, `check`, `board`) running on Payara 5.
 
 ## Run it
 
-**Eclipse:**
-
-1. **File > Import > Web > WAR file**, choose `TicTacToeServer 3.war`, set the project name to
-   **`tictactoe`** and the target runtime to Payara 5.
-2. Right-click the project > **Run As > Run on Server**.
-3. Open `http://localhost:8080/tictactoe/` in **two windows**, or on a phone on the same Wi-Fi
+1. Deploy the web app on Payara 5, together with the game servlets, with the context root
+   **`tictactoe`**.
+2. Open `http://localhost:8080/tictactoe/` in **two windows**, or on a phone on the same Wi-Fi
    using the PC's IP address instead of `localhost`.
-
-**Or from the command line** (in the Payara `bin` folder):
-
-```
-asadmin start-domain domain1
-asadmin deploy --force=true --contextroot tictactoe --name tictactoe "path\to\TicTacToeServer 3.war"
-```
-
-Use the context root `tictactoe`. If you do not set it, the URL becomes `/TicTacToeServer 3/`,
-with a space in it.
-
-## Change the game and rebuild the WAR
-
-1. Edit the files in the imported Eclipse project (`index.html`, `css/`, `js/`).
-2. Right-click the project > **Export > WAR file** and save it as `TicTacToeServer 3.war`.
 
 To test with VS Code Live Server while Payara is running, set
 `SERVER_ROOT_OVERRIDE = "http://localhost:8080/tictactoe/"` in `js/utils/config.js`. Set it back to
-`""` before you export the WAR.
+`""` before deploying.
 
 ## How to play
 
@@ -89,8 +57,7 @@ WebContent/
         └── ApiService.js      one method per servlet (createGame, move, reset, check, board)
 ```
 
-Every page and component extends `UIComponent` from `js/utils/helpers.js`, the class pattern
-from the class sample:
+Every page and component extends `UIComponent` from `js/utils/helpers.js`:
 
 ```js
 class UIComponent {
