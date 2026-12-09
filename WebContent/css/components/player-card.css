@@ -1,0 +1,98 @@
+/* =====================================================================
+ Player card and its mark badge (X / O circle)
+ JS: PlayerCard in js/utils/helpers.js
+ Used by: lobby slots and the scoreboard
+ ===================================================================== */
+
+.mark-badge {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 3px solid var(--color-ink);
+  border-radius: 50%;
+  font-family: var(--font-head);
+  font-size: var(--text-lg);
+  color: var(--color-ink);
+}
+
+.mark-badge.is-x {
+  background: var(--color-x);
+}
+
+.mark-badge.is-o {
+  background: var(--color-o);
+}
+
+.player-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  border: 3px solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--color-panel);
+  transition: border-color 200ms, box-shadow 200ms, transform 200ms var(--ease);
+}
+
+.player-card.is-active {
+  border-color: var(--color-gold);
+  box-shadow: 0 0 0 4px rgba(255, 210, 63, 0.2), var(--shadow);
+  transform: scale(1.02);
+}
+
+.player-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.player-name {
+  font-family: var(--font-head);
+  font-size: var(--text-md);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.player-detail {
+  font-size: var(--text-sm);
+  color: var(--color-chalk-soft);
+}
+
+.player-card.is-ready .player-detail {
+  color: var(--color-success);
+}
+
+.player-score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+}
+
+.player-score-value {
+  font-family: var(--font-head);
+  font-size: var(--text-xl);
+}
+
+.player-score-label {
+  font-size: var(--text-xs);
+  color: var(--color-chalk-soft);
+}
+
+@media (max-width: 768px) {
+  .mark-badge {
+    width: 2.1rem;
+    height: 2.1rem;
+    font-size: var(--text-md);
+  }
+}
+
+@media (max-width: 480px) {
+  .player-score-value {
+    font-size: var(--text-lg);
+  }
+}

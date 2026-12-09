@@ -1,0 +1,85 @@
+/* =====================================================================
+ Forms (room key form: title, input, error message)
+ JS: HomePage in js/pages/HomePage.js
+ ===================================================================== */
+
+.key-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.form-title {
+  font-family: var(--font-head);
+  font-size: var(--text-xl);
+  font-weight: normal;
+  line-height: 1.1;
+}
+
+.form-description {
+  color: var(--color-ink-soft);
+}
+
+.form-label {
+  margin-top: var(--space-xs);
+  font-size: var(--text-sm);
+}
+
+.input-row {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.key-input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--touch);
+  padding: 0 var(--space-md);
+  border: 3px solid var(--color-ink);
+  border-radius: var(--radius-md);
+  background: #fff;
+  font-family: var(--font-head);
+  font-size: var(--text-lg);
+  letter-spacing: 0.12em;
+  color: var(--color-ink);
+  transition: border-color 160ms, box-shadow 160ms;
+}
+
+.key-input::placeholder {
+  font-size: var(--text-md);
+  letter-spacing: 0.04em;
+  color: #a59a90;
+}
+
+.key-input:focus {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(255, 210, 63, 0.7);
+}
+
+.key-input.has-error {
+  border-color: var(--color-danger);
+}
+
+.form-error {
+  min-height: 1.3em;
+  font-size: var(--text-sm);
+  color: var(--color-danger-dark);
+}
+
+@media (max-width: 360px) {
+  .form-description {
+    display: none;
+  }
+
+  /* The input shares the row with the Generate button: less padding and
+     tighter placeholder so "e.g. ROOM42" is not cut off */
+  .key-input {
+    padding: 0 var(--space-sm);
+  }
+
+  .key-input::placeholder {
+    font-size: var(--text-sm);
+    letter-spacing: 0;
+  }
+}

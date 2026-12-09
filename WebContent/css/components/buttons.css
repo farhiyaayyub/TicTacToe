@@ -1,0 +1,81 @@
+/* =====================================================================
+ Buttons (one base class + variants)
+ .btn base, then .btn-primary, .btn-secondary, .btn-danger, .btn-ghost,
+ .btn-small and .btn-block. Pressed buttons sink into their shadow.
+ ===================================================================== */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-height: var(--touch);
+  padding: var(--space-sm) var(--space-lg);
+  border: 3px solid var(--color-ink);
+  border-radius: var(--radius-md);
+  font-family: var(--font-head);
+  font-size: var(--text-md);
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 4px 0 var(--btn-shadow, rgba(0, 0, 0, 0.35));
+  transition: transform 140ms var(--ease), box-shadow 140ms var(--ease), filter 140ms;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--btn-shadow, rgba(0, 0, 0, 0.35));
+  filter: brightness(1.06);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--btn-shadow, rgba(0, 0, 0, 0.35));
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Variants */
+.btn-primary {
+  background: var(--color-gold);
+  color: var(--color-ink);
+  --btn-shadow: var(--color-gold-dark);
+}
+
+.btn-secondary {
+  background: var(--color-chalk);
+  color: var(--color-ink);
+  --btn-shadow: #9d9a8f;
+}
+
+.btn-danger {
+  background: var(--color-danger);
+  color: #fff;
+  --btn-shadow: var(--color-danger-dark);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--color-chalk-soft);
+  color: var(--color-chalk);
+  box-shadow: none;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: rgba(246, 243, 234, 0.1);
+  box-shadow: none;
+}
+
+/* Sizes */
+.btn-small {
+  min-height: 36px;
+  padding: var(--space-xs) var(--space-md);
+  font-size: var(--text-sm);
+  border-width: 2px;
+}
+
+.btn-block {
+  width: 100%;
+}

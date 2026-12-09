@@ -1,0 +1,4 @@
+<!--
+  favicon.svg - browser tab icon: a chalk # grid on the green board, with a small X and O
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="18" fill="#23392e"/><g fill="none" stroke="#f3f0e6" stroke-width="7" stroke-linecap="round"><path d="M36 14 C 35 40, 37 66, 35 88"/><path d="M64 13 C 65 40, 63 66, 64 89"/><path d="M12 37 C 40 36, 62 38, 88 36"/><path d="M13 64 C 40 65, 62 63, 89 64"/></g><path d="M16 16 L28 28 M28 16 L16 28" stroke="#ff8fab" stroke-width="6" stroke-linecap="round"/><circle cx="78" cy="78" r="7" fill="none" stroke="#8fd3ff" stroke-width="6"/></svg>

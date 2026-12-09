@@ -1,0 +1,32 @@
+/* =====================================================================
+ App layout: wooden frame, chalkboard and screen wrapper
+ #app fills the window; .app is the chalkboard; .screen is one page.
+ ===================================================================== */
+
+#app {
+  height: 100%;
+  padding: var(--frame);
+}
+
+/* The chalkboard inside the wooden frame */
+.app {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background:
+    url("../../images/chalk-dust.svg"),
+    radial-gradient(circle at 30% 20%, #2f4b3d 0%, var(--color-board) 65%);
+  box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.45);
+}
+
+.screen {
+  height: 100%;
+  padding: var(--space-lg) var(--space-xl);
+}
+
+@media (max-width: 768px) {
+  .screen {
+    padding: var(--space-md);
+  }
+}

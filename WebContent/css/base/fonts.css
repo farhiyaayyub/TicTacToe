@@ -1,0 +1,10 @@
+/* =====================================================================
+ Fonts
+ Loads Lilita One (titles and buttons) from fonts/lilita-one.woff2.
+ ===================================================================== */
+
+@font-face {
+  font-family: "Lilita One";
+  src: url("../../fonts/lilita-one.woff2") format("woff2");
+  font-display: swap;
+}

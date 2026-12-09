@@ -1,0 +1,45 @@
+/* =====================================================================
+ How to Play: numbered steps
+ JS: HowToPlay in js/utils/helpers.js
+ Used by: home screen panel and the How to Play pop-up
+ ===================================================================== */
+
+.how-to-list {
+  display: grid;
+  gap: var(--space-sm);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.how-to-step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+.how-to-number {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  background: var(--color-gold);
+  color: var(--color-ink);
+  font-family: var(--font-head);
+  font-size: var(--text-sm);
+}
+
+.how-to-body {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--text-sm);
+  line-height: 1.2;
+}
+
+.how-to-body strong {
+  font-family: var(--font-head);
+  font-weight: normal;
+  letter-spacing: 0.02em;
+}

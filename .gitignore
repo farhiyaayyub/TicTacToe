@@ -1,0 +1,10 @@
+# Build output: the WAR is rebuilt from WebContent and submitted separately
+*.war
+
+# Editor settings
+.vscode/
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store

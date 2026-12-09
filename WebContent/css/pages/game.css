@@ -1,0 +1,171 @@
+/* =====================================================================
+ Game screen: grid layout, top bar, turn banner, actions
+ JS: GamePage in js/pages/GamePage.js
+ The Scoreboard and Board components have their own files in components/.
+ ===================================================================== */
+
+.game-screen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+  grid-template-rows: auto auto auto 1fr;
+  grid-template-areas:
+    "top   top"
+    "board score"
+    "board turn"
+    "board actions";
+  column-gap: var(--space-xl);
+  row-gap: var(--space-md);
+  max-width: 1160px;
+  margin: 0 auto;
+}
+
+/* Where the shared components sit in the game grid */
+.game-screen .scoreboard {
+  grid-area: score;
+}
+
+.game-screen .board-wrap {
+  grid-area: board;
+  place-self: center;
+}
+
+/* Top bar: brand, room code, round */
+.top-bar {
+  display: flex;
+  grid-area: top;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.brand {
+  margin-right: auto;
+  font-family: var(--font-head);
+  font-size: var(--text-lg);
+}
+
+.room-chip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-md);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.room-chip-label {
+  font-size: var(--text-sm);
+  color: var(--color-chalk-soft);
+}
+
+.room-chip-code {
+  font-family: var(--font-head);
+  font-size: var(--text-md);
+  font-weight: normal;
+  letter-spacing: 0.1em;
+}
+
+.round-tag {
+  padding: var(--space-xs) var(--space-md);
+  border-radius: 999px;
+  background: var(--color-panel-light);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+/* Turn indicator */
+.turn-banner {
+  grid-area: turn;
+  padding: var(--space-md) var(--space-lg);
+  border: 3px solid var(--color-ink);
+  border-radius: var(--radius-lg);
+  color: var(--color-ink);
+  text-align: center;
+  box-shadow: var(--shadow);
+  transition: background 220ms, opacity 220ms;
+}
+
+.turn-banner.tone-x {
+  background: var(--color-x);
+}
+
+.turn-banner.tone-o {
+  background: var(--color-o);
+}
+
+.turn-banner.tone-neutral {
+  background: var(--color-chalk);
+}
+
+.turn-banner.is-waiting {
+  border-style: dashed;
+  opacity: 0.8;
+}
+
+.turn-banner.tone-x:not(.is-waiting),
+.turn-banner.tone-o:not(.is-waiting) {
+  animation: pop-in 320ms var(--ease-bounce);
+}
+
+.turn-title {
+  font-family: var(--font-head);
+  font-size: var(--text-xl);
+  line-height: 1.1;
+}
+
+.turn-hint {
+  font-size: var(--text-sm);
+}
+
+/* Actions (Restart / Leave) */
+.game-actions {
+  display: flex;
+  grid-area: actions;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+.game-actions .btn {
+  flex: 1;
+}
+
+/* ---------------------------------------------------------------------
+ Responsive
+ --------------------------------------------------------------------- */
+
+/* Tablets: top bar, scoreboard, turn, board, actions stacked */
+@media (max-width: 768px) {
+  .game-screen {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "top"
+      "score"
+      "turn"
+      "board"
+      "actions";
+    row-gap: var(--space-sm);
+  }
+
+  .turn-banner {
+    padding: var(--space-sm) var(--space-md);
+  }
+}
+
+/* Smartphones */
+@media (max-width: 480px) {
+  .brand {
+    display: none;
+  }
+
+  .top-bar {
+    justify-content: space-between;
+    gap: var(--space-sm);
+  }
+}
+
+/* Very small screens (portrait mobile) */
+@media (max-width: 360px) {
+  .room-chip-label {
+    display: none;
+  }
+}

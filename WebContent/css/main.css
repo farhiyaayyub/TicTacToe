@@ -1,0 +1,44 @@
+/*
+* main.css - Tic Tac Toe "Chalkboard" theme (entry point)
+*
+* This is the only stylesheet linked from index.html. It imports every
+* file from general to specific: base -> layout -> components -> pages.
+* Keep this order: later files are allowed to override earlier ones.
+*
+* base/        design tokens, fonts, reset, utilities, animations
+* layout/      the wooden frame, chalkboard and screen wrapper
+* components/  reusable pieces, one file per UI component (mirrors the JS classes)
+* pages/       one file per screen (mirrors js/pages/)
+*
+* Adding a component: create components/<name>.css, then import it below,
+* in the components group (before pages).
+*/
+
+/* 1. Base */
+@import url("base/variables.css");
+@import url("base/fonts.css");
+@import url("base/reset.css");
+@import url("base/utilities.css");
+@import url("base/animations.css");
+
+/* 2. Layout */
+@import url("layout/app.css");
+
+/* 3. Components: basic building blocks first */
+@import url("components/buttons.css");
+@import url("components/forms.css");
+@import url("components/tabs.css");
+@import url("components/spinner.css");
+
+/* 3. Components: UI components (JS classes in helpers.js and GamePage.js) */
+@import url("components/player-card.css");
+@import url("components/scoreboard.css");
+@import url("components/how-to-play.css");
+@import url("components/board.css");
+@import url("components/modal.css");
+@import url("components/toast.css");
+
+/* 4. Pages */
+@import url("pages/home.css");
+@import url("pages/lobby.css");
+@import url("pages/game.css");

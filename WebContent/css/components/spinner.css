@@ -1,0 +1,19 @@
+/* =====================================================================
+ Loading spinner
+ Used by the lobby status and the waiting pop-ups (.spinner-small = lobby).
+ ===================================================================== */
+
+.spinner {
+  width: 2.6rem;
+  height: 2.6rem;
+  border: 5px solid rgba(33, 24, 27, 0.15);
+  border-top-color: var(--color-ink);
+  border-radius: 50%;
+  animation: spin 900ms linear infinite;
+}
+
+.spinner-small {
+  width: 1.4rem;
+  height: 1.4rem;
+  border-width: 3px;
+}

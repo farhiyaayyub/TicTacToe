@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<!--
+  index.html - the only page of the game (Payara opens it first, see WEB-INF/web.xml)
+  It only loads css/main.css and js/main.js. Every screen is built by JavaScript
+  inside <div id="app">.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Two-player online Tic-Tac-Toe. Create a room, share the code, play.">
+  <meta name="theme-color" content="#23392e">
+  <title>Tic Tac Toe</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="css/main.css">
+  <script type="module" src="js/main.js?v=20261209"></script>
+</head>
+<body>
+  <noscript>
+    <p class="noscript">This game needs JavaScript. Please turn it on and reload the page.</p>
+  </noscript>
+  <div id="app"></div>
+</body>
+</html>

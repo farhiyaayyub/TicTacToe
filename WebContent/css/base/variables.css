@@ -1,0 +1,72 @@
+/* =====================================================================
+ Design tokens (CSS custom properties)
+ Colors, fonts, text sizes, spacing, corner radius, shadows and easing
+ used by every other CSS file. Smaller sizes for tablets and phones.
+ ===================================================================== */
+
+:root {
+  /* Colors: one job per color */
+  --color-board: #23392e;      /* chalkboard background */
+  --color-panel: #2d4a3c;      /* cards on the board */
+  --color-panel-light: #3a5d4b;
+  --color-wood: #7a4b2a;       /* frame */
+  --color-note: #fff1a6;       /* forms and pop-ups (sticky note) */
+  --color-chalk: #f6f3ea;      /* text and lines on the board */
+  --color-chalk-soft: #c9d6cd; /* secondary text on the board */
+  --color-ink: #21181b;        /* text on notes and buttons */
+  --color-ink-soft: #54453f;
+  --color-gold: #ffd23f;       /* main action, whose turn */
+  --color-gold-dark: #b38b0e;
+  --color-x: #ff6f9a;          /* player X only */
+  --color-o: #5bbcf5;          /* player O only */
+  --color-danger: #e5484d;
+  --color-danger-dark: #9e2a2f;
+  --color-success: #7ee2a8;
+  --color-backdrop: rgba(8, 14, 10, 0.72);
+
+  /* Typography: Lilita One for titles, a clean sans-serif (Roboto / Arial) for reading text */
+  --font-head: "Lilita One", "Arial Rounded MT Bold", sans-serif;
+  --font-body: Roboto, "Segoe UI", Arial, sans-serif;
+  --text-xs: 0.85rem;
+  --text-sm: 0.95rem;
+  --text-md: 1.1rem;
+  --text-lg: 1.7rem;
+  --text-xl: 2.2rem;
+  --text-title: clamp(2.8rem, 7vw, 5.5rem);
+
+  /* Spacing scale */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --frame: 12px;
+  --touch: 48px;
+  --shadow: 0 14px 28px rgba(0, 0, 0, 0.35);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Tablets and smaller: thinner frame, smaller type */
+@media (max-width: 768px) {
+  :root {
+    --frame: 6px;
+    --text-md: 1.05rem;
+    --text-lg: 1.5rem;
+    --text-xl: 1.9rem;
+  }
+}
+
+/* Smartphones */
+@media (max-width: 480px) {
+  :root {
+    --text-md: 1rem;
+    --text-sm: 0.9rem;
+    --text-lg: 1.35rem;
+    --text-xl: 1.6rem;
+  }
+}

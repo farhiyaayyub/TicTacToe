@@ -1,0 +1,35 @@
+/* =====================================================================
+ Tabs (segmented control on the home card)
+ Create / Join / Watch. JS: HomePage in js/pages/HomePage.js
+ ===================================================================== */
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-xs);
+  margin-bottom: var(--space-md);
+  padding: var(--space-xs);
+  border-radius: var(--radius-md);
+  background: rgba(33, 24, 27, 0.1);
+}
+
+.tab {
+  min-height: 42px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-family: var(--font-head);
+  font-size: var(--text-md);
+  color: var(--color-ink-soft);
+  cursor: pointer;
+  transition: background 160ms, color 160ms;
+}
+
+.tab:hover {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.tab.is-selected {
+  background: var(--color-ink);
+  color: var(--color-note);
+}

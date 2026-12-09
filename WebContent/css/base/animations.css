@@ -1,0 +1,54 @@
+/* =====================================================================
+ Animations (keyframes shared across components)
+ draw-mark: X / O drawn like chalk    win-pulse: winning squares
+ shake: invalid move                  pop-in: pop-ups and turn banner
+ spin: loading spinner
+ Animations are turned off when the user prefers reduced motion.
+ ===================================================================== */
+
+@keyframes draw-mark {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes win-pulse {
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-6px);
+  }
+
+  40%,
+  80% {
+    transform: translateX(6px);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
