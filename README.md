@@ -1,14 +1,16 @@
 # Tic Tac Toe (Chalkboard)
 
-Two-player online Tic-Tac-Toe in HTML5, CSS and JavaScript. Two browser windows stay in sync
-through the game servlets (`createGame`, `move`, `reset`, `check`, `board`) running on Payara 5.
+Two-player online Tic-Tac-Toe in HTML5, CSS and JavaScript. Players stay in sync through the
+game servlets (`createGame`, `move`, `reset`, `check`, `board`) running on Payara 5, in the same
+browser or in different browsers (for example Chrome, Edge and Firefox).
 
 ## Run it
 
-1. Deploy the web app on Payara 5, together with the game servlets, with the context root
-   **`tictactoe`**.
-2. Open `http://localhost:8080/tictactoe/` in **two windows**, or on a phone on the same Wi-Fi
-   using the PC's IP address instead of `localhost`.
+1. Deploy **`TicTacToeServer 3.war`** (the game servlets and this web app) on Payara 5 with
+   Java 8. Any context root works, for example `tictactoe` or `TicTacToeServer_3`.
+2. Open `http://localhost:8080/<context root>/` in **two windows or two browsers**, or on a phone
+   on the same Wi-Fi using the PC's IP address instead of `localhost`. Use the same URL for
+   every player.
 
 To test with VS Code Live Server while Payara is running, set
 `SERVER_ROOT_OVERRIDE = "http://localhost:8080/tictactoe/"` in `js/utils/config.js`. Set it back to
@@ -22,8 +24,23 @@ To test with VS Code Live Server while Payara is running, set
 3. **Lobby**: both wait in the lobby until the two players are in, then the game starts.
 4. **Play**: take turns. Three in a row (across, down or diagonal) wins. A full board is a draw.
 5. **Next**: *Play again* starts the next round with the same opponent. Scores add up.
-   *Restart* clears the board mid-round. *Leave* (or closing the tab) ends the game for both.
+   *Restart* clears the board mid-round. *Leave* ends the game for both.
 6. **Watch**: anyone can press *Watch* and type the code to see the game live (spectator).
+
+## Disconnect and reconnect
+
+- **Refresh**: the player goes straight back to the same game (room, mark, board and score).
+- **Closed tab**: the game is not ended. Open the page again in the **same browser** and *Join*
+  with the same room code to get the same seat (X or O) back.
+- **Opponent disconnected**: about 6 seconds after a player's tab closes or loses connection, the
+  other player sees *Opponent disconnected* with a **2-minute countdown**. If the player comes
+  back, the game goes on. If not, the remaining player chooses *Keep waiting* or *Leave*.
+- **Leave** is the only way to end the game on purpose: the room is deleted and cannot be
+  rejoined.
+
+How it works: the game is saved in the browser (`sessionStorage` for a refresh, `localStorage`
+for a closed tab). Every second each player also sends a heartbeat by changing a small game on
+the server (`ROOM-HBX` / `ROOM-HBO`); when it stops changing, the opponent is away.
 
 ## Project structure
 
@@ -53,7 +70,9 @@ WebContent/
     └── game/
         ├── GameRules.js       GameRules (win, draw, turn) + RoomKey (UUID code, round keys)
         ├── GameController.js  game flow + state + sync (create/join/watch/leave, play again,
-        │                      restart, scores, polling the server every second)
+        │                      restart, scores, polling the server every second,
+        │                      reconnect, heartbeat and disconnect countdown)
+        ├── SessionStore.js    saves the game in the browser so a player can come back
         └── ApiService.js      one method per servlet (createGame, move, reset, check, board)
 ```
 
@@ -95,7 +114,10 @@ No `innerHTML` and no `alert()`. Text goes in with `textContent`, elements are c
 | Pop-ups: win, lose, draw, play again, quit, restart | `Modal` in `helpers.js`, `App.openResult()`, `confirmLeave()`, `confirmRestart()` |
 | Play again with the same player | `GameController.playAgain()` (new round key `ROOM-R2` ...) |
 | Restart / reset mid-round | `GameController.restartRound()` + `handleRoundGone()` |
-| Game ends when a player exits (button or tab close) | `leaveGame()`, `pagehide`, `endSession()` |
+| Game ends when a player leaves (Leave button) | `leaveGame()`, `endSession()` |
+| Player can come back after a refresh or a closed tab | `SessionStore.js`, `resumeSavedSession()`, `rejoinSeat()` |
+| Opponent disconnected: 2-minute countdown, keep waiting or leave | `runHeartbeat()`, `checkOpponentHeartbeat()`, `keepWaiting()` |
+| Works in different browsers (players and spectator) | Room code is the only key: no cookies or sessions |
 | Scoreboard until a player leaves (+3) | `Scoreboard` in `helpers.js`; marks never swap, so scores follow each player |
 | Spectator view (+3) | Watch tab, `watchRoom()`, spectator follows rematches and restarts |
 | Responsive, no scrolling | Media queries 1024 / 768 / 480 / 360 px inside each CSS file (next to the rules they change), `100dvh` layout |
