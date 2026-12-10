@@ -1,14 +1,5 @@
-/* =====================================================================
- GameController.js - the game flow, the state and the sync between players
-
- Keeps the state (role, phase, board, round, scores) and sends a "change"
- event whenever it changes, so main.js can redraw the page.
- Handles create / join / watch / leave, moves, play again and restart.
- Asks the server every second (polling) so both windows stay in sync, and
- ends the game when the opponent leaves or closes the tab.
- ===================================================================== */
-
 import {
+  AWAY_AFTER_MS,
   ERRORS,
   LOBBY_READY_MS,
   MARKS,
@@ -19,11 +10,37 @@ import {
   PHASES,
   POLL_INTERVAL_MS,
   RESULT_DELAY_MS,
+  RETURN_LIMIT_MS,
   ROLES,
   SERVER_REPLY,
   TEXT,
-} from "../utils/config.js";
-import { GameRules, RoomKey } from "./GameRules.js";
+} from "../utils/config.js?v=20261210c";
+import { GameRules, RoomKey } from "./GameRules.js?v=20261210c";
+import { SessionStore } from "./SessionStore.js?v=20261210c";
+
+// Phases a refreshed or reopened tab can go back to.
+const RESUMABLE_PHASES = [
+  PHASES.LOBBY,
+  PHASES.PLAYING,
+  PHASES.ROUND_OVER,
+  PHASES.REMATCH_WAIT,
+  PHASES.RESTART_WAIT,
+];
+
+// Phases where both players are in the room, so each one sends a heartbeat.
+const HEARTBEAT_PHASES = [
+  PHASES.PLAYING,
+  PHASES.ROUND_OVER,
+  PHASES.REMATCH_WAIT,
+  PHASES.RESTART_WAIT,
+];
+
+// The heartbeat fills its own small board one square per poll, in this order.
+// The full board is a draw, so the server never sees a finished game; then it starts over.
+const HEARTBEAT_MOVES = [
+  [0, MARKS.X], [1, MARKS.O], [2, MARKS.X], [4, MARKS.O], [3, MARKS.X],
+  [5, MARKS.O], [7, MARKS.X], [6, MARKS.O], [8, MARKS.X],
+];
 
 const MOVE_MESSAGES = Object.freeze({
   [MOVE_ERROR.OVER]: TEXT.TOAST_OVER,
@@ -32,6 +49,7 @@ const MOVE_MESSAGES = Object.freeze({
 });
 
 export class GameController extends EventTarget {
+  /** @param {import("./ApiService.js").ApiService} api */
   constructor(api) {
     super();
     this.api = api;
@@ -39,6 +57,11 @@ export class GameController extends EventTarget {
     this.pollTimer = null;
     this.pollRun = 0;
     this.failedPolls = 0;
+    this.heartbeatOn = false;
+    this.beat = 0;
+    this.opponentBeat = null;
+    this.opponentSeenAt = 0;
+    this.awayDeadline = 0;
     this.playerPolls = {
       [PHASES.LOBBY]: this.pollLobby,
       [PHASES.PLAYING]: this.pollRound,
@@ -51,8 +74,8 @@ export class GameController extends EventTarget {
       [PHASES.PLAYING]: this.pollSpectatorRound,
       [PHASES.ROUND_OVER]: this.pollSpectatorRound,
     };
-    // Closing or reloading the tab counts as leaving, so the opponent is told.
-    window.addEventListener("pagehide", () => this.releaseServerGames());
+    // Closing or reloading the tab is NOT leaving: the room stays, so the player can come back.
+    window.addEventListener("pagehide", () => this.handlePageHide());
   }
 
   // =================================================================
@@ -75,6 +98,9 @@ export class GameController extends EventTarget {
       resultVisible: false,
       isSending: false,
       missedPolls: 0,
+      opponentAway: false, // the opponent's heartbeat stopped
+      awaySecondsLeft: 0, // countdown shown while the opponent is away
+      awayExpired: false, // countdown finished: ask "keep waiting or leave?"
     };
   }
 
@@ -84,7 +110,22 @@ export class GameController extends EventTarget {
 
   setState(changes) {
     this.state = { ...this.state, ...changes };
+    this.saveSession();
     this.emit("change", this.state);
+  }
+
+  // Remembers the game in the browser (SessionStore), or forgets it on the home page
+  // and after the game ended.
+  saveSession() {
+    const { role, phase } = this.state;
+    if (!RESUMABLE_PHASES.includes(phase)) {
+      SessionStore.clearTab();
+      return;
+    }
+    SessionStore.saveTab(this.state);
+    if (role === ROLES.PLAYER) {
+      SessionStore.saveSeat(this.state);
+    }
   }
 
   emit(name, detail) {
@@ -109,6 +150,9 @@ export class GameController extends EventTarget {
   // =================================================================
 
   async createRoom(key) {
+    if (await this.rejoinSeat(key)) {
+      return;
+    }
     const reply = await this.api.createGame(key);
     if (reply === SERVER_REPLY.ALREADY_STARTED) {
       throw new Error(ERRORS.KEY_IN_USE);
@@ -122,6 +166,9 @@ export class GameController extends EventTarget {
 
   // The server creates a game for an unknown key, so that game is deleted again right away.
   async joinRoom(key) {
+    if (await this.rejoinSeat(key)) {
+      return;
+    }
     const reply = await this.api.createGame(key);
     if (reply === SERVER_REPLY.ALREADY_STARTED) {
       throw new Error(ERRORS.ROOM_FULL);
@@ -134,7 +181,6 @@ export class GameController extends EventTarget {
     this.startSession(ROLES.PLAYER, key, MARKS.O);
   }
 
-  // Spectators only read the board. They never create, move or reset anything.
   async watchRoom(key) {
     await this.api.getBoard(key);
     this.startSession(ROLES.SPECTATOR, key, null);
@@ -166,11 +212,85 @@ export class GameController extends EventTarget {
     }, LOBBY_READY_MS);
   }
 
+  // ---- Coming back after a refresh or a closed tab ------------------
+
+  // After a refresh (F5): this tab still remembers its game, so go straight back to it.
+  resumeSavedSession() {
+    const saved = SessionStore.loadTab();
+    if (!saved || !saved.baseKey || !RESUMABLE_PHASES.includes(saved.phase)) {
+      return;
+    }
+    this.resumeSession(saved);
+    this.notify(TEXT.TOAST_RESUMED);
+  }
+
+  // After closing the tab: the player joins the same room code again and gets their seat back.
+  async rejoinSeat(key) {
+    const seat = SessionStore.findClosedSeat(key);
+    if (!seat) {
+      return false;
+    }
+    // In the lobby the opponent may not be there yet; otherwise the round must still exist.
+    if (seat.phase !== PHASES.LOBBY) {
+      const reply = await this.api.getBoard(RoomKey.forRound(key, seat.round));
+      if (!GameRules.parseBoard(reply)) {
+        SessionStore.clearSeat(key, seat.myMark);
+        return false;
+      }
+    }
+    this.resumeSession(seat);
+    this.notify(TEXT.TOAST_REJOINED);
+    return true;
+  }
+
+  // Puts back a saved game. The board, round and score come from the save; the next poll
+  // brings any moves made in the meantime (and counts a round that ended meanwhile).
+  resumeSession(saved) {
+    this.stopPolling();
+    this.state = this.createInitialState();
+    const cells = Array.isArray(saved.cells) && saved.cells.length === this.state.cells.length
+      ? saved.cells
+      : this.state.cells;
+    this.setState({
+      role: saved.role,
+      baseKey: saved.baseKey,
+      round: saved.round,
+      roundKey: RoomKey.forRound(saved.baseKey, saved.round),
+      myMark: saved.myMark,
+      score: saved.score || this.state.score,
+      cells,
+      outcome: GameRules.getOutcome(cells),
+      phase: saved.phase,
+      resultVisible: saved.phase === PHASES.ROUND_OVER,
+    });
+    if (saved.phase === PHASES.LOBBY && saved.role === ROLES.PLAYER && saved.myMark === MARKS.O) {
+      this.showLobbyReady();
+    }
+    this.startPolling();
+  }
+
+  // The tab is closing or reloading: keep the seat, marked as closed, so Join can give it back.
+  handlePageHide() {
+    const { role, phase } = this.state;
+    if (role === ROLES.PLAYER && RESUMABLE_PHASES.includes(phase)) {
+      SessionStore.markSeatClosed(this.state);
+    }
+  }
+
+  // Leave button: this is on purpose, so the room is deleted and the game ends for both.
   leaveGame() {
     this.stopPolling();
     this.releaseServerGames();
+    this.forgetSeat();
     this.state = this.createInitialState();
     this.setState({});
+  }
+
+  forgetSeat() {
+    const { role, baseKey, myMark } = this.state;
+    if (role === ROLES.PLAYER && baseKey) {
+      SessionStore.clearSeat(baseKey, myMark);
+    }
   }
 
   // Deletes every round of this room on the server, so the opponent sees that we left
@@ -183,12 +303,14 @@ export class GameController extends EventTarget {
     for (let r = 1; r <= round + 1; r += 1) {
       this.api.resetGameOnExit(RoomKey.forRound(baseKey, r));
     }
+    this.api.resetGameOnExit(RoomKey.forHeartbeat(baseKey, MARKS.X));
+    this.api.resetGameOnExit(RoomKey.forHeartbeat(baseKey, MARKS.O));
   }
 
-  // The opponent left: stop syncing and show the "Opponent left" pop-up.
   endSession() {
     this.stopPolling();
     this.releaseServerGames();
+    this.forgetSeat();
     this.setState({ phase: PHASES.ENDED, resultVisible: false });
   }
 
@@ -328,6 +450,7 @@ export class GameController extends EventTarget {
 
   stopPolling() {
     this.pollRun += 1;
+    this.heartbeatOn = false;
     window.clearTimeout(this.pollTimer);
   }
 
@@ -346,13 +469,92 @@ export class GameController extends EventTarget {
       if (poll) {
         await poll.call(this);
       }
+      if (run === this.pollRun) {
+        await this.runHeartbeat();
+      }
       this.markPollSuccess();
     } catch (error) {
+      // While we cannot reach the server we cannot tell if the opponent is there either.
+      this.opponentSeenAt = Date.now();
       this.markPollFailure();
     }
     if (run === this.pollRun) {
       this.schedulePoll(run);
     }
+  }
+
+  // =================================================================
+  // Heartbeat: notice when the opponent disconnects, and give them time to come back
+  // =================================================================
+
+  // Runs after every player poll while both players are in the room.
+  async runHeartbeat() {
+    const { role, phase } = this.state;
+    if (role !== ROLES.PLAYER || !HEARTBEAT_PHASES.includes(phase)) {
+      this.heartbeatOn = false;
+      return;
+    }
+    if (!this.heartbeatOn) {
+      // Just started (game began, or this tab came back): start counting from now.
+      this.heartbeatOn = true;
+      this.beat = 0;
+      this.opponentBeat = null;
+      this.opponentSeenAt = Date.now();
+    }
+    await this.sendHeartbeat();
+    await this.checkOpponentHeartbeat();
+  }
+
+  // "I am still here": put one more mark on my heartbeat board (ROOM-HBX or ROOM-HBO).
+  // The server only knows games and boards, so a board that keeps changing is the signal.
+  async sendHeartbeat() {
+    const key = RoomKey.forHeartbeat(this.state.baseKey, this.state.myMark);
+    const step = this.beat % HEARTBEAT_MOVES.length;
+    if (step === 0) {
+      await this.api.resetGame(key);
+      await this.api.createGame(key);
+      await this.api.createGame(key);
+    }
+    const [index, tile] = HEARTBEAT_MOVES[step];
+    const { x, y } = GameRules.toCoordinates(index);
+    const reply = await this.api.move(key, tile, x, y);
+    this.beat = GameRules.parseBoard(reply) ? this.beat + 1 : 0;
+  }
+
+  // Reads the opponent's heartbeat board. If it has not changed for AWAY_AFTER_MS,
+  // the opponent is away and the countdown (RETURN_LIMIT_MS) starts.
+  async checkOpponentHeartbeat() {
+    const { baseKey, myMark, opponentAway } = this.state;
+    const otherMark = myMark === MARKS.X ? MARKS.O : MARKS.X;
+    const reply = await this.api.getBoard(RoomKey.forHeartbeat(baseKey, otherMark));
+    const now = Date.now();
+    if (reply !== SERVER_REPLY.NOT_STARTED && reply !== this.opponentBeat) {
+      this.opponentBeat = reply;
+      this.opponentSeenAt = now;
+      if (opponentAway) {
+        this.setState({ opponentAway: false, awayExpired: false, awaySecondsLeft: 0 });
+        this.notify(TEXT.TOAST_OPPONENT_BACK);
+      }
+      return;
+    }
+    if (now - this.opponentSeenAt < AWAY_AFTER_MS) {
+      return;
+    }
+    if (!opponentAway) {
+      this.awayDeadline = now + RETURN_LIMIT_MS;
+    }
+    const msLeft = Math.max(0, this.awayDeadline - now);
+    this.setState({
+      opponentAway: true,
+      awaySecondsLeft: Math.ceil(msLeft / 1000),
+      awayExpired: msLeft === 0,
+    });
+  }
+
+  // "Keep waiting" after the countdown ran out: give the opponent the same time again.
+  keepWaiting() {
+    this.awayDeadline = Date.now() + RETURN_LIMIT_MS;
+    this.setState({ awayExpired: false, awaySecondsLeft: Math.ceil(RETURN_LIMIT_MS / 1000) });
   }
 
   markPollSuccess() {

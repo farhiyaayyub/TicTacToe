@@ -1,18 +1,10 @@
-/* =====================================================================
- GameRules.js - the Tic-Tac-Toe rules and the room codes (no DOM, no server)
-
- GameRules: reads the server's board text, finds whose turn it is (X first),
-   checks win and draw, and says why a move is not allowed.
- RoomKey: cleans and validates a room code, makes a random one from a UUID,
-   and builds the key of each round (ROOM, ROOM-R2, ROOM-R3 ...).
- ===================================================================== */
-
 import {
   BOARD_SEPARATOR,
   BOARD_SIZE,
   CELL_COUNT,
   EMPTY,
   ERRORS,
+  HEARTBEAT_SEPARATOR,
   MARKS,
   MOVE_ERROR,
   OUTCOME,
@@ -22,14 +14,13 @@ import {
   ROUND_SEPARATOR,
   UUID_KEY_LENGTH,
   WIN_LINES,
-} from "../utils/config.js";
+} from "../utils/config.js?v=20261210c";
 
 export class GameRules {
   static createEmptyBoard() {
     return new Array(CELL_COUNT).fill(EMPTY);
   }
 
-  // "X::O::::::" (server text) -> ['X', '', 'O', '', ...]. Returns null if it is not a board.
   static parseBoard(boardText) {
     const parts = String(boardText).split(BOARD_SEPARATOR);
     if (parts.length < CELL_COUNT) {
@@ -151,5 +142,10 @@ export class RoomKey {
   // round 1 = "ROOM", round 2 = "ROOM-R2", round 3 = "ROOM-R3" ...
   static forRound(baseKey, round) {
     return round === 1 ? baseKey : `${baseKey}${ROUND_SEPARATOR}${round}`;
+  }
+
+  // Each player's heartbeat game: ROOM-HBX and ROOM-HBO (see GameController).
+  static forHeartbeat(baseKey, mark) {
+    return `${baseKey}${HEARTBEAT_SEPARATOR}${mark}`;
   }
 }

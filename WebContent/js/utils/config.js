@@ -1,19 +1,3 @@
-/* =====================================================================
- config.js - all constants and all on-screen text
-
- Server: the servlet path, endpoint names and the exact server replies.
- Game rules: board size, marks, the 8 winning lines, outcomes, move errors.
- Room key: length limits, allowed characters, round key separator.
- Session: roles, game phases and timing (polling every second, delays).
- Text: every label, message and error shown on screen, in one place.
- No logic here: the other files import what they need from this file.
- ===================================================================== */
-
-// ---------------------------------------------------------------------
-// Server (servlets inside tictactoe.war)
-// ---------------------------------------------------------------------
-
-// Leave empty when the page is served by Payara from the same WAR.
 // When using VS Code Live Server, set it to 'http://localhost:8080/tictactoe/'.
 export const SERVER_ROOT_OVERRIDE = "";
 export const SERVER_PATH = "tictactoeserver";
@@ -83,11 +67,14 @@ export const PHASES = Object.freeze({
 });
 
 export const POLL_INTERVAL_MS = 1000;
-export const LOBBY_READY_MS = 1400; // "Both players ready" before the board shows
-export const RESULT_DELAY_MS = 1200; // time to see the winning line
+export const LOBBY_READY_MS = 1400; 
+export const RESULT_DELAY_MS = 1200; 
+export const HEARTBEAT_SEPARATOR = "-HB"; 
+export const AWAY_AFTER_MS = 6000; 
+export const RETURN_LIMIT_MS = 2 * 60 * 1000;
 export const TOAST_MS = 2600;
 export const MAX_FAILED_POLLS = 3;
-export const MAX_MISSED_POLLS = 8; // restart / spectator: give up after this many
+export const MAX_MISSED_POLLS = 8;
 
 // ---------------------------------------------------------------------
 // Text shown on screen
@@ -171,6 +158,14 @@ export const TEXT = Object.freeze({
   TOAST_OVER: "This round is over.",
   TOAST_JOINED_EXISTING: "Someone was waiting in that room, so you joined as Player 2 (O).",
   TOAST_RESTARTED: "Your opponent restarted the round.",
+  TOAST_RESUMED: "Welcome back! You are in the same game again.",
+  TOAST_OPPONENT_BACK: "Your opponent is back!",
+  AWAY_TITLE: "Opponent disconnected",
+  AWAY_HINT: (time) => `Waiting for them to come back… ${time}`,
+  AWAY_EXPIRED_TITLE: "Opponent didn't come back",
+  AWAY_EXPIRED_MSG: "They have been gone for a while. You can keep waiting or leave the game.",
+  KEEP_WAITING: "Keep waiting",
+  TOAST_REJOINED: "Welcome back! You got your seat back in this room.",
   TOAST_CONNECTION_LOST: "Connection lost. Trying again...",
   TOAST_CONNECTION_BACK: "Connected again.",
 });

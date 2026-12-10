@@ -1,18 +1,5 @@
-/* =====================================================================
- helpers.js - the base class and the shared UI components
-
- UIComponent: base class of every page and component. Its constructor runs
-   initializeElements -> setAttributes -> appendElements -> bindEvents,
-   and render() adds the component to the page.
- PlayerCard: one player (mark badge, name, status, score).
- Scoreboard: X wins, draws, O wins (game page and the result pop-up).
- HowToPlay: the numbered steps (home page and the How to Play pop-up).
- Modal: one <dialog> reused for every pop-up.
- Toast: short message at the bottom (invalid move, copied, connection).
- ===================================================================== */
-
-import { HOW_TO_PLAY_STEPS, MARKS, OUTCOME, PHASES, ROLES, TEXT, TOAST_MS } from "./config.js";
-import { GameRules } from "../game/GameRules.js";
+import { HOW_TO_PLAY_STEPS, MARKS, OUTCOME, PHASES, ROLES, TEXT, TOAST_MS } from "./config.js?v=20261210c";
+import { GameRules } from "../game/GameRules.js?v=20261210c";
 
 // =====================================================================
 // UIComponent: the base class of every page and component.
@@ -27,23 +14,18 @@ export class UIComponent {
     this.bindEvents();
   }
 
-  // Step 1: Create and initialize variables
   initializeElements() {}
 
-  // Step 2: Set attributes and properties for elements
   setAttributes() {}
 
-  // Step 3: Append elements to build the DOM structure
   appendElements() {}
 
-  // Step 4: Add event listeners (optional)
   bindEvents() {}
 
   show(isVisible) {
     this.container.hidden = !isVisible;
   }
 
-  // Render the component to a target: an element id ('app') or an element.
   render(target) {
     const parent = typeof target === "string" ? document.getElementById(target) : target;
     if (parent) {
@@ -54,12 +36,7 @@ export class UIComponent {
   }
 }
 
-// =====================================================================
-// PlayerCard: one player (used by the lobby and the scoreboard).
-// props = { mark: 'X' | 'O', showScore: boolean }
-// =====================================================================
 export class PlayerCard extends UIComponent {
-  // Step 1: Create and initialize variables
   initializeElements() {
     this.container = document.createElement("div");
     this.badge = document.createElement("span");
@@ -71,7 +48,6 @@ export class PlayerCard extends UIComponent {
     this.scoreLabel = document.createElement("span");
   }
 
-  // Step 2: Set attributes and properties for elements
   setAttributes() {
     const markClass = `is-${this.props.mark.toLowerCase()}`;
     this.container.classList.add("player-card", markClass);
@@ -92,7 +68,6 @@ export class PlayerCard extends UIComponent {
     this.scoreLabel.textContent = "wins";
   }
 
-  // Step 3: Append elements to build the DOM structure
   appendElements() {
     this.container.append(this.badge);
 
@@ -114,10 +89,6 @@ export class PlayerCard extends UIComponent {
   }
 }
 
-// =====================================================================
-// Scoreboard: X wins, draws, O wins (game page and the result pop-up).
-// props = { isCompact: boolean }
-// =====================================================================
 export class Scoreboard extends UIComponent {
   // Step 1: Create and initialize variables
   initializeElements() {
@@ -129,7 +100,6 @@ export class Scoreboard extends UIComponent {
     this.cardO = new PlayerCard({ mark: MARKS.O, showScore: true });
   }
 
-  // Step 2: Set attributes and properties for elements
   setAttributes() {
     this.container.classList.add("scoreboard");
     this.container.classList.toggle("is-compact", Boolean(this.props.isCompact));
@@ -141,7 +111,6 @@ export class Scoreboard extends UIComponent {
     this.drawsLabel.textContent = TEXT.DRAWS;
   }
 
-  // Step 3: Append elements to build the DOM structure
   appendElements() {
     this.cardX.render(this.container);
 
@@ -168,7 +137,6 @@ export class Scoreboard extends UIComponent {
     this.drawsValue.textContent = String(score.draws);
   }
 
-  // "You" / "Opponent" for players, "Player 1" / "Player 2" for spectators.
   static getPlayerName(state, mark) {
     if (state.role === ROLES.SPECTATOR) {
       return mark === MARKS.X ? TEXT.PLAYER_ONE : TEXT.PLAYER_TWO;
@@ -177,11 +145,7 @@ export class Scoreboard extends UIComponent {
   }
 }
 
-// =====================================================================
-// HowToPlay: the numbered steps (home page and the pop-up).
-// =====================================================================
 export class HowToPlay extends UIComponent {
-  // Step 1: Create and initialize variables
   initializeElements() {
     this.container = document.createElement("ol");
     this.steps = HOW_TO_PLAY_STEPS.map(() => ({
@@ -193,7 +157,6 @@ export class HowToPlay extends UIComponent {
     }));
   }
 
-  // Step 2: Set attributes and properties for elements
   setAttributes() {
     this.container.classList.add("how-to-list");
     this.steps.forEach((step, index) => {
@@ -207,7 +170,6 @@ export class HowToPlay extends UIComponent {
     });
   }
 
-  // Step 3: Append elements to build the DOM structure
   appendElements() {
     this.steps.forEach((step) => {
       this.container.append(step.item);
@@ -219,11 +181,7 @@ export class HowToPlay extends UIComponent {
   }
 }
 
-// =====================================================================
-// Modal: one <dialog> for every pop-up (win, lose, draw, leave, restart ...).
-// =====================================================================
 export class Modal extends UIComponent {
-  // Step 1: Create and initialize variables
   initializeElements() {
     this.dismissible = true;
     this.container = document.createElement("dialog");
@@ -236,7 +194,6 @@ export class Modal extends UIComponent {
     this.actions = document.createElement("div");
   }
 
-  // Step 2: Set attributes and properties for elements
   setAttributes() {
     this.container.classList.add("modal");
     this.container.setAttribute("aria-labelledby", "modal-title");
@@ -252,7 +209,6 @@ export class Modal extends UIComponent {
     this.actions.classList.add("modal-actions");
   }
 
-  // Step 3: Append elements to build the DOM structure
   appendElements() {
     this.container.append(this.box);
     this.box.append(this.badge);
@@ -263,7 +219,6 @@ export class Modal extends UIComponent {
     this.box.append(this.actions);
   }
 
-  // Step 4: Add event listeners
   bindEvents() {
     // Esc closes only the pop-ups that are safe to close.
     this.container.addEventListener("cancel", (event) => {
@@ -274,7 +229,6 @@ export class Modal extends UIComponent {
     });
   }
 
-  // Called when the user presses Esc on a dismissible pop-up. main.js replaces it.
   onDismiss() {
     this.close();
   }
@@ -321,25 +275,19 @@ export class Modal extends UIComponent {
   }
 }
 
-// =====================================================================
-// Toast: short messages at the bottom (invalid move, copied, connection).
-// =====================================================================
 export class Toast extends UIComponent {
-  // Step 1: Create and initialize variables
   initializeElements() {
     this.hideTimer = null;
     this.container = document.createElement("div");
     this.message = document.createElement("span");
   }
 
-  // Step 2: Set attributes and properties for elements
   setAttributes() {
     this.container.classList.add("toast");
     this.container.setAttribute("role", "status");
     this.container.setAttribute("aria-live", "polite");
   }
 
-  // Step 3: Append elements to build the DOM structure
   appendElements() {
     this.container.append(this.message);
   }

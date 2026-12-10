@@ -8,13 +8,13 @@
  leave and restart confirmations, How to Play). It also copies the room code.
  ===================================================================== */
 
-import { OUTCOME, PHASES, ROLES, TEXT } from "./utils/config.js";
-import { ApiService } from "./game/ApiService.js";
-import { GameController } from "./game/GameController.js";
-import { HomePage } from "./pages/HomePage.js";
-import { LobbyPage } from "./pages/LobbyPage.js";
-import { GamePage } from "./pages/GamePage.js";
-import { HowToPlay, Modal, Scoreboard, Toast, UIComponent } from "./utils/helpers.js";
+import { OUTCOME, PHASES, ROLES, TEXT } from "./utils/config.js?v=20261210c";
+import { ApiService } from "./game/ApiService.js?v=20261210c";
+import { GameController } from "./game/GameController.js?v=20261210c";
+import { HomePage } from "./pages/HomePage.js?v=20261210c";
+import { LobbyPage } from "./pages/LobbyPage.js?v=20261210c";
+import { GamePage } from "./pages/GamePage.js?v=20261210c";
+import { HowToPlay, Modal, Scoreboard, Toast, UIComponent } from "./utils/helpers.js?v=20261210c";
 
 // The App: builds the pages, listens to the GameController and picks the page and pop-up to show.
 class App extends UIComponent {
@@ -110,6 +110,9 @@ class App extends UIComponent {
   // =================================================================
 
   getStateModal(state) {
+    if (state.awayExpired && state.role === ROLES.PLAYER && state.phase !== PHASES.ENDED) {
+      return "away";
+    }
     if (state.phase === PHASES.ROUND_OVER && state.resultVisible) {
       return "result";
     }
@@ -133,6 +136,7 @@ class App extends UIComponent {
       rematch: () => this.openWaiting(TEXT.REMATCH_TITLE, TEXT.REMATCH_MSG),
       restart: () => this.openWaiting(TEXT.RESTART_TITLE, TEXT.RESTART_MSG),
       ended: () => this.openEnded(state),
+      away: () => this.openAwayExpired(),
     };
     if (next) {
       openers[next]();
@@ -210,6 +214,20 @@ class App extends UIComponent {
     });
   }
 
+  // The disconnected opponent did not come back in time: the player chooses.
+  openAwayExpired() {
+    this.modal.open({
+      badge: "!",
+      tone: "warn",
+      title: TEXT.AWAY_EXPIRED_TITLE,
+      message: TEXT.AWAY_EXPIRED_MSG,
+      buttons: [
+        { label: TEXT.KEEP_WAITING, variant: "secondary", onClick: () => this.game.keepWaiting() },
+        { label: TEXT.LEAVE, variant: "danger", onClick: () => this.game.leaveGame() },
+      ],
+    });
+  }
+
   confirmLeave() {
     const state = this.game.getState();
     if (state.role === ROLES.SPECTATOR) {
@@ -274,11 +292,7 @@ class App extends UIComponent {
     }
   }
 
-  // =================================================================
   // Copy room code
-  // =================================================================
-
-  // navigator.clipboard only works on https/localhost; a phone on the PC's IP uses the fallback.
   async copyRoomCode(code) {
     try {
       await navigator.clipboard.writeText(code);
@@ -301,3 +315,5 @@ class App extends UIComponent {
 
 const app = new App();
 app.render("app");
+
+app.game.resumeSavedSession();

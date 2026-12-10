@@ -6,13 +6,12 @@
  Spectators wait here until the game in the room has started.
  ===================================================================== */
 
-import { MARKS, ROLES, TEXT } from "../utils/config.js";
-import { PlayerCard, UIComponent } from "../utils/helpers.js";
+import { MARKS, ROLES, TEXT } from "../utils/config.js?v=20261210c";
+import { PlayerCard, UIComponent } from "../utils/helpers.js?v=20261210c";
 
 // Waiting room: room code, the two player slots, and a status line.
-// props = { onCopy(code), onCancel() }
 export class LobbyPage extends UIComponent {
-  // Step 1: Create and initialize variables
+  //Create and initialize variables
   initializeElements() {
     this.container = document.createElement("section");
     this.card = document.createElement("div");
@@ -31,7 +30,7 @@ export class LobbyPage extends UIComponent {
     this.cancelButton = document.createElement("button");
   }
 
-  // Step 2: Set attributes and properties for elements
+  //Set attributes and properties for elements
   setAttributes() {
     this.container.id = "lobby-screen";
     this.container.classList.add("screen", "lobby-screen");
@@ -57,7 +56,7 @@ export class LobbyPage extends UIComponent {
     this.cancelButton.textContent = TEXT.LOBBY_CANCEL;
   }
 
-  // Step 3: Append elements to build the DOM structure
+  //Append elements to build the DOM structure
   appendElements() {
     this.container.append(this.card);
 
@@ -80,7 +79,7 @@ export class LobbyPage extends UIComponent {
     this.card.append(this.cancelButton);
   }
 
-  // Step 4: Add event listeners
+  //Add event listeners
   bindEvents() {
     this.copyButton.addEventListener("click", () => this.props.onCopy(this.codeText.textContent));
     this.cancelButton.addEventListener("click", () => this.props.onCancel());

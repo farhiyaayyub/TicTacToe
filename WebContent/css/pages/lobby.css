@@ -1,8 +1,3 @@
-/* =====================================================================
- Lobby screen (waiting for the second player)
- JS: LobbyPage in js/pages/LobbyPage.js
- ===================================================================== */
-
 .lobby-screen {
   display: grid;
   place-items: center;
@@ -103,8 +98,6 @@
 /* ---------------------------------------------------------------------
  Responsive
  --------------------------------------------------------------------- */
-
-/* Smartphones: players stack in one column */
 @media (max-width: 480px) {
   .lobby-card {
     padding: var(--space-lg) var(--space-md);
@@ -124,7 +117,6 @@
     align-items: flex-start;
   }
 
-  /* Spinner above the text, both centered (the text wraps to two lines here) */
   .lobby-status {
     flex-direction: column;
   }

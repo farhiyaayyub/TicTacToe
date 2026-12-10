@@ -1,13 +1,4 @@
-/* =====================================================================
- ApiService.js - talks to the instructor's servlets on Payara
-
- One method per servlet: createGame, move, reset, check and board.
- Each one sends a GET request to /<context root>/tictactoeserver/<servlet>
- and returns the plain-text reply. resetGameOnExit() still sends the
- request while the tab is closing (keepalive).
- ===================================================================== */
-
-import { ENDPOINTS, ERRORS, SERVER_PATH, SERVER_REPLY, SERVER_ROOT_OVERRIDE } from "../utils/config.js";
+import { ENDPOINTS, ERRORS, SERVER_PATH, SERVER_REPLY, SERVER_ROOT_OVERRIDE } from "../utils/config.js?v=20261210c";
 
 export class ApiService {
   constructor() {

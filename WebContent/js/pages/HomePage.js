@@ -1,28 +1,18 @@
-/* =====================================================================
- HomePage.js - the landing page
-
- Shows the title, the How to Play steps and one card with three tabs:
- Create (Player 1, X), Join (Player 2, O) and Watch (spectator).
- Checks the room code before sending it, can generate a random code,
- and shows server errors under the input.
- ===================================================================== */
-
-import { FORM_TEXT, ROOM_KEY_MAX, TEXT } from "../utils/config.js";
-import { RoomKey } from "../game/GameRules.js";
-import { HowToPlay, UIComponent } from "../utils/helpers.js";
+import { FORM_TEXT, ROOM_KEY_MAX, TEXT } from "../utils/config.js?v=20261210c";
+import { RoomKey } from "../game/GameRules.js?v=20261210c";
+import { HowToPlay, UIComponent } from "../utils/helpers.js?v=20261210c";
 
 const MODES = ["create", "join", "watch"];
 const TAB_LABELS = { create: TEXT.TAB_CREATE, join: TEXT.TAB_JOIN, watch: TEXT.TAB_WATCH };
 
 // Landing page: title, How to Play, and one card with three tabs (Create / Join / Watch).
-// props = { onSubmit(mode, key) returns a Promise, onHowToPlay() }
 export class HomePage extends UIComponent {
   constructor(props) {
     super(props);
     this.showMode(MODES[0]);
   }
 
-  // Step 1: Create and initialize variables
+  //Create and initialize variables
   initializeElements() {
     this.container = document.createElement("section");
     this.hero = document.createElement("div");
@@ -50,7 +40,7 @@ export class HomePage extends UIComponent {
     this.submitButton = document.createElement("button");
   }
 
-  // Step 2: Set attributes and properties for elements
+  //Set attributes and properties for elements
   setAttributes() {
     this.container.id = "home-screen";
     this.container.classList.add("screen", "home-screen");
@@ -108,7 +98,7 @@ export class HomePage extends UIComponent {
     this.submitButton.classList.add("btn", "btn-primary", "btn-block");
   }
 
-  // Step 3: Append elements to build the DOM structure
+  //Append elements to build the DOM structure
   appendElements() {
     this.container.append(this.hero);
 
@@ -142,7 +132,7 @@ export class HomePage extends UIComponent {
     this.form.append(this.submitButton);
   }
 
-  // Step 4: Add event listeners
+  //Add event listeners
   bindEvents() {
     this.tabButtons.forEach((button) => {
       button.addEventListener("click", () => this.showMode(button.dataset.mode));

@@ -1,22 +1,12 @@
-/* =====================================================================
- GamePage.js - the game screen
-
- GamePage: top bar (room code, round), scoreboard, turn indicator,
-   the board, and the Restart / Leave buttons.
- Board: the 3x3 grid of buttons. Draws X and O as SVG, highlights the
-   winning line and shakes a square on an invalid move.
- ===================================================================== */
-
-import { CELL_COUNT, EMPTY, MARKS, OUTCOME, PHASES, ROLES, TEXT } from "../utils/config.js";
-import { GameRules } from "../game/GameRules.js";
-import { Scoreboard, UIComponent } from "../utils/helpers.js";
+import { CELL_COUNT, EMPTY, MARKS, OUTCOME, PHASES, ROLES, TEXT } from "../utils/config.js?v=20261210c";
+import { GameRules } from "../game/GameRules.js?v=20261210c";
+import { Scoreboard, UIComponent } from "../utils/helpers.js?v=20261210c";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 // Game page: room code, scoreboard, turn indicator, board, Restart / Leave.
-// props = { onCellClick(index), onCopy(code), onRestart(), onLeave() }
 export class GamePage extends UIComponent {
-  // Step 1: Create and initialize variables
+  // Create and initialize variables
   initializeElements() {
     this.container = document.createElement("section");
     this.topBar = document.createElement("header");
@@ -37,7 +27,7 @@ export class GamePage extends UIComponent {
     this.leaveButton = document.createElement("button");
   }
 
-  // Step 2: Set attributes and properties for elements
+  // Set attributes and properties for elements
   setAttributes() {
     this.container.id = "game-screen";
     this.container.classList.add("screen", "game-screen");
@@ -67,7 +57,7 @@ export class GamePage extends UIComponent {
     this.leaveButton.classList.add("btn", "btn-danger");
   }
 
-  // Step 3: Append elements to build the DOM structure
+  //Append elements to build the DOM structure
   appendElements() {
     this.container.append(this.topBar);
     this.topBar.append(this.brand);
@@ -92,7 +82,7 @@ export class GamePage extends UIComponent {
     this.actionBar.append(this.leaveButton);
   }
 
-  // Step 4: Add event listeners
+  //Add event listeners
   bindEvents() {
     this.copyButton.addEventListener("click", () => this.props.onCopy(this.roomCode.textContent));
     this.restartButton.addEventListener("click", () => this.props.onRestart());
@@ -117,7 +107,14 @@ export class GamePage extends UIComponent {
     return isSpectator ? `${TEXT.SPECTATING} · ${round}` : round;
   }
 
+  // 105 seconds -> "1:45"
+  static formatTime(seconds) {
+    const minutes = Math.floor(seconds / 60);
+    return `${minutes}:${String(seconds % 60).padStart(2, "0")}`;
+  }
+
   // Big "Your turn" / "Opponent's turn" indicator, colored with the mark that moves next.
+  // While the opponent is disconnected it shows the countdown instead.
   updateTurnBanner(state) {
     const { title, hint, tone } = this.getTurnInfo(state);
     this.turnTitle.textContent = title;
@@ -127,6 +124,10 @@ export class GamePage extends UIComponent {
 
   getTurnInfo(state) {
     const { cells, outcome, role, myMark, phase } = state;
+    if (state.opponentAway && role === ROLES.PLAYER && phase !== PHASES.ENDED) {
+      const time = GamePage.formatTime(state.awaySecondsLeft);
+      return { title: TEXT.AWAY_TITLE, hint: TEXT.AWAY_HINT(time), tone: "away" };
+    }
     if (phase !== PHASES.PLAYING || outcome.status !== OUTCOME.PLAYING) {
       return { title: TEXT.TURN_OVER, hint: TEXT.TURN_OVER_HINT, tone: "neutral" };
     }
@@ -143,21 +144,20 @@ export class GamePage extends UIComponent {
 }
 
 // The 3x3 board: 9 buttons, X and O drawn with SVG. Only used by the game page.
-// props = { onCellClick(index) }
 class Board extends UIComponent {
   constructor(props) {
     super(props);
     this.shownCells = new Array(CELL_COUNT).fill(EMPTY);
   }
 
-  // Step 1: Create and initialize variables
+  //Create and initialize variables
   initializeElements() {
     this.container = document.createElement("div");
     this.grid = document.createElement("div");
     this.cells = Array.from({ length: CELL_COUNT }, () => document.createElement("button"));
   }
 
-  // Step 2: Set attributes and properties for elements
+  //Set attributes and properties for elements
   setAttributes() {
     this.container.classList.add("board-wrap");
     this.grid.classList.add("board");
@@ -171,13 +171,13 @@ class Board extends UIComponent {
     });
   }
 
-  // Step 3: Append elements to build the DOM structure
+  //Append elements to build the DOM structure
   appendElements() {
     this.container.append(this.grid);
     this.cells.forEach((cell) => this.grid.append(cell));
   }
 
-  // Step 4: Add event listeners
+  // Add event listeners
   bindEvents() {
     this.cells.forEach((cell, index) => {
       cell.addEventListener("click", () => this.props.onCellClick(index));
