@@ -6,8 +6,8 @@
  Spectators wait here until the game in the room has started.
  ===================================================================== */
 
-import { MARKS, ROLES, TEXT } from "../utils/config.js?v=20261210c";
-import { PlayerCard, UIComponent } from "../utils/helpers.js?v=20261210c";
+import { MARKS, ROLES, TEXT } from "../utils/config.js?v=20261210d";
+import { PlayerCard, UIComponent } from "../utils/helpers.js?v=20261210d";
 
 // Waiting room: room code, the two player slots, and a status line.
 export class LobbyPage extends UIComponent {

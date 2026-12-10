@@ -14,7 +14,7 @@ import {
   ROUND_SEPARATOR,
   UUID_KEY_LENGTH,
   WIN_LINES,
-} from "../utils/config.js?v=20261210c";
+} from "../utils/config.js?v=20261210d";
 
 export class GameRules {
   static createEmptyBoard() {

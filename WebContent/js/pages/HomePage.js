@@ -1,6 +1,6 @@
-import { FORM_TEXT, ROOM_KEY_MAX, TEXT } from "../utils/config.js?v=20261210c";
-import { RoomKey } from "../game/GameRules.js?v=20261210c";
-import { HowToPlay, UIComponent } from "../utils/helpers.js?v=20261210c";
+import { FORM_TEXT, ROOM_KEY_MAX, TEXT } from "../utils/config.js?v=20261210d";
+import { RoomKey } from "../game/GameRules.js?v=20261210d";
+import { HowToPlay, UIComponent } from "../utils/helpers.js?v=20261210d";
 
 const MODES = ["create", "join", "watch"];
 const TAB_LABELS = { create: TEXT.TAB_CREATE, join: TEXT.TAB_JOIN, watch: TEXT.TAB_WATCH };

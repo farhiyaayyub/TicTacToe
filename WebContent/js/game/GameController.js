@@ -14,9 +14,9 @@ import {
   ROLES,
   SERVER_REPLY,
   TEXT,
-} from "../utils/config.js?v=20261210c";
-import { GameRules, RoomKey } from "./GameRules.js?v=20261210c";
-import { SessionStore } from "./SessionStore.js?v=20261210c";
+} from "../utils/config.js?v=20261210d";
+import { GameRules, RoomKey } from "./GameRules.js?v=20261210d";
+import { SessionStore } from "./SessionStore.js?v=20261210d";
 
 // Phases a refreshed or reopened tab can go back to.
 const RESUMABLE_PHASES = [
@@ -42,6 +42,9 @@ const HEARTBEAT_MOVES = [
   [5, MARKS.O], [7, MARKS.X], [6, MARKS.O], [8, MARKS.X],
 ];
 
+// How many rounds a new spectator looks through to find the one being played.
+const MAX_WATCH_ROUNDS = 20;
+
 const MOVE_MESSAGES = Object.freeze({
   [MOVE_ERROR.OVER]: TEXT.TOAST_OVER,
   [MOVE_ERROR.TURN]: TEXT.TOAST_NOT_YOUR_TURN,
@@ -62,6 +65,8 @@ export class GameController extends EventTarget {
     this.opponentBeat = null;
     this.opponentSeenAt = 0;
     this.awayDeadline = 0;
+    this.hostBeat = null;
+    this.hostSeenAt = 0;
     this.playerPolls = {
       [PHASES.LOBBY]: this.pollLobby,
       [PHASES.PLAYING]: this.pollRound,
@@ -181,9 +186,45 @@ export class GameController extends EventTarget {
     this.startSession(ROLES.PLAYER, key, MARKS.O);
   }
 
+  // A spectator can only watch a room that is really there: a round is being played,
+  // or the room creator (X) is still waiting in the lobby.
   async watchRoom(key) {
-    await this.api.getBoard(key);
+    const live = await this.findLiveRound(key);
+    if (!live && !(await this.isHostWaiting(key))) {
+      throw new Error(ERRORS.NO_ROOM);
+    }
     this.startSession(ROLES.SPECTATOR, key, null);
+    if (live) {
+      this.enterRound(live.round);
+      this.applyBoard(live.cells);
+    }
+  }
+
+  // The players may already be in a later round (after Play again / Restart), so look for
+  // the newest round that has a board.
+  async findLiveRound(key) {
+    const rounds = Array.from({ length: MAX_WATCH_ROUNDS }, (_, i) => i + 1);
+    const replies = await Promise.all(rounds.map((r) => this.api.getBoard(RoomKey.forRound(key, r))));
+    for (let i = replies.length - 1; i >= 0; i -= 1) {
+      const cells = GameRules.parseBoard(replies[i]);
+      if (cells) {
+        return { round: rounds[i], cells };
+      }
+    }
+    return null;
+  }
+
+  // The room creator sends a heartbeat while waiting in the lobby. It is reset and made again
+  // every few seconds, so one "not started" reply is checked once more.
+  async isHostWaiting(key) {
+    const hostKey = RoomKey.forHeartbeat(key, MARKS.X);
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      if (GameRules.parseBoard(await this.api.getBoard(hostKey))) {
+        return true;
+      }
+      await new Promise((resolve) => window.setTimeout(resolve, 400));
+    }
+    return false;
   }
 
   assertMark(reply) {
@@ -445,6 +486,8 @@ export class GameController extends EventTarget {
   startPolling() {
     this.stopPolling();
     this.failedPolls = 0;
+    this.hostBeat = null;
+    this.hostSeenAt = Date.now();
     this.schedulePoll(this.pollRun);
   }
 
@@ -488,9 +531,12 @@ export class GameController extends EventTarget {
   // =================================================================
 
   // Runs after every player poll while both players are in the room.
+  // The room creator also sends it while waiting in the lobby, so a spectator can tell
+  // the room is really there.
   async runHeartbeat() {
-    const { role, phase } = this.state;
-    if (role !== ROLES.PLAYER || !HEARTBEAT_PHASES.includes(phase)) {
+    const { role, phase, myMark } = this.state;
+    const hostInLobby = phase === PHASES.LOBBY && myMark === MARKS.X;
+    if (role !== ROLES.PLAYER || (!hostInLobby && !HEARTBEAT_PHASES.includes(phase))) {
       this.heartbeatOn = false;
       return;
     }
@@ -502,6 +548,11 @@ export class GameController extends EventTarget {
       this.opponentSeenAt = Date.now();
     }
     await this.sendHeartbeat();
+    if (hostInLobby) {
+      // No opponent yet, so nothing to check; the away timer starts when the game begins.
+      this.opponentSeenAt = Date.now();
+      return;
+    }
     await this.checkOpponentHeartbeat();
   }
 
@@ -651,9 +702,32 @@ export class GameController extends EventTarget {
   async pollSpectatorLobby() {
     const { roundKey } = this.state;
     const cells = GameRules.parseBoard(await this.api.getBoard(roundKey));
-    if (cells && this.isStillOn(roundKey, PHASES.LOBBY)) {
+    if (!this.isStillOn(roundKey, PHASES.LOBBY)) {
+      return;
+    }
+    if (cells) {
       this.setState({ phase: PHASES.PLAYING });
       this.applyBoard(cells);
+      return;
+    }
+    await this.checkHostStillThere(roundKey);
+  }
+
+  // While the spectator waits, the room creator's heartbeat must keep changing.
+  // If it stops (creator left or closed the tab), the room is gone: stop waiting.
+  async checkHostStillThere(roundKey) {
+    const reply = await this.api.getBoard(RoomKey.forHeartbeat(this.state.baseKey, MARKS.X));
+    if (!this.isStillOn(roundKey, PHASES.LOBBY)) {
+      return;
+    }
+    const now = Date.now();
+    if (reply !== SERVER_REPLY.NOT_STARTED && reply !== this.hostBeat) {
+      this.hostBeat = reply;
+      this.hostSeenAt = now;
+      return;
+    }
+    if (now - this.hostSeenAt >= AWAY_AFTER_MS) {
+      this.endSession();
     }
   }
 

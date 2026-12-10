@@ -8,13 +8,13 @@
  leave and restart confirmations, How to Play). It also copies the room code.
  ===================================================================== */
 
-import { OUTCOME, PHASES, ROLES, TEXT } from "./utils/config.js?v=20261210c";
-import { ApiService } from "./game/ApiService.js?v=20261210c";
-import { GameController } from "./game/GameController.js?v=20261210c";
-import { HomePage } from "./pages/HomePage.js?v=20261210c";
-import { LobbyPage } from "./pages/LobbyPage.js?v=20261210c";
-import { GamePage } from "./pages/GamePage.js?v=20261210c";
-import { HowToPlay, Modal, Scoreboard, Toast, UIComponent } from "./utils/helpers.js?v=20261210c";
+import { OUTCOME, PHASES, ROLES, TEXT } from "./utils/config.js?v=20261210d";
+import { ApiService } from "./game/ApiService.js?v=20261210d";
+import { GameController } from "./game/GameController.js?v=20261210d";
+import { HomePage } from "./pages/HomePage.js?v=20261210d";
+import { LobbyPage } from "./pages/LobbyPage.js?v=20261210d";
+import { GamePage } from "./pages/GamePage.js?v=20261210d";
+import { HowToPlay, Modal, Scoreboard, Toast, UIComponent } from "./utils/helpers.js?v=20261210d";
 
 // The App: builds the pages, listens to the GameController and picks the page and pop-up to show.
 class App extends UIComponent {

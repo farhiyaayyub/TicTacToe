@@ -1,6 +1,6 @@
-import { CELL_COUNT, EMPTY, MARKS, OUTCOME, PHASES, ROLES, TEXT } from "../utils/config.js?v=20261210c";
-import { GameRules } from "../game/GameRules.js?v=20261210c";
-import { Scoreboard, UIComponent } from "../utils/helpers.js?v=20261210c";
+import { CELL_COUNT, EMPTY, MARKS, OUTCOME, PHASES, ROLES, TEXT } from "../utils/config.js?v=20261210d";
+import { GameRules } from "../game/GameRules.js?v=20261210d";
+import { Scoreboard, UIComponent } from "../utils/helpers.js?v=20261210d";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 

@@ -1,5 +1,5 @@
-import { HOW_TO_PLAY_STEPS, MARKS, OUTCOME, PHASES, ROLES, TEXT, TOAST_MS } from "./config.js?v=20261210c";
-import { GameRules } from "../game/GameRules.js?v=20261210c";
+import { HOW_TO_PLAY_STEPS, MARKS, OUTCOME, PHASES, ROLES, TEXT, TOAST_MS } from "./config.js?v=20261210d";
+import { GameRules } from "../game/GameRules.js?v=20261210d";
 
 // =====================================================================
 // UIComponent: the base class of every page and component.

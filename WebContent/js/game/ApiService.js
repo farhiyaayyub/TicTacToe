@@ -1,4 +1,4 @@
-import { ENDPOINTS, ERRORS, SERVER_PATH, SERVER_REPLY, SERVER_ROOT_OVERRIDE } from "../utils/config.js?v=20261210c";
+import { ENDPOINTS, ERRORS, SERVER_PATH, SERVER_REPLY, SERVER_ROOT_OVERRIDE } from "../utils/config.js?v=20261210d";
 
 export class ApiService {
   constructor() {
