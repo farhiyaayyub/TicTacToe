@@ -1,6 +1,6 @@
-import { ROLES } from "../config/game.js?v=20261215b";
-import { TEXT } from "../config/text.js?v=20261215b";
-import { UIComponent, createButton } from "./UIComponent.js?v=20261215b";
+import { ROLES } from "../config/game.js?v=20261215c";
+import { TEXT } from "../config/text.js?v=20261215c";
+import { UIComponent, createButton } from "./UIComponent.js?v=20261215c";
 
 export class TopBar extends UIComponent {
   initializeElements() {

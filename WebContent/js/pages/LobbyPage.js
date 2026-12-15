@@ -1,7 +1,7 @@
-import { MARKS } from "../config/game.js?v=20261215b";
-import { TEXT } from "../config/text.js?v=20261215b";
-import { PlayerCard } from "../components/PlayerCard.js?v=20261215b";
-import { UIComponent, createButton } from "../components/UIComponent.js?v=20261215b";
+import { MARKS } from "../config/game.js?v=20261215c";
+import { TEXT } from "../config/text.js?v=20261215c";
+import { PlayerCard } from "../components/PlayerCard.js?v=20261215c";
+import { UIComponent, createButton } from "../components/UIComponent.js?v=20261215c";
 
 export class LobbyPage extends UIComponent {
   initializeElements() {

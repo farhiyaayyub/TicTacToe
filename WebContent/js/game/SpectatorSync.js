@@ -1,7 +1,7 @@
-import { MAX_WATCH_ROUNDS, PHASES } from "../config/game.js?v=20261215b";
-import { SERVER_REPLY } from "../config/server.js?v=20261215b";
-import { GameRules } from "./GameRules.js?v=20261215b";
-import { RoomKey } from "./RoomKey.js?v=20261215b";
+import { MAX_WATCH_ROUNDS, PHASES } from "../config/game.js?v=20261215c";
+import { SERVER_REPLY } from "../config/server.js?v=20261215c";
+import { GameRules } from "./GameRules.js?v=20261215c";
+import { RoomKey } from "./RoomKey.js?v=20261215c";
 
 export class SpectatorSync {
   constructor(game) {

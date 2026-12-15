@@ -1,7 +1,7 @@
-import { OUTCOME, PHASES, ROLES } from "../config/game.js?v=20261215b";
-import { TEXT } from "../config/text.js?v=20261215b";
-import { GameRules } from "../game/GameRules.js?v=20261215b";
-import { UIComponent } from "./UIComponent.js?v=20261215b";
+import { OUTCOME, PHASES, ROLES } from "../config/game.js?v=20261215c";
+import { TEXT } from "../config/text.js?v=20261215c";
+import { GameRules } from "../game/GameRules.js?v=20261215c";
+import { UIComponent } from "./UIComponent.js?v=20261215c";
 
 export class TurnBanner extends UIComponent {
   initializeElements() {

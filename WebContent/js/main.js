@@ -1,4 +1,4 @@
-import { App } from "./app/App.js?v=20261215b";
+import { App } from "./app/App.js?v=20261215c";
 
 const app = new App();
 app.render("app");

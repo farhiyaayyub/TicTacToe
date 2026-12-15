@@ -1,6 +1,6 @@
-import { ROOM_KEY_LENGTH, ROOM_KEY_PATTERN, ROUND_SEPARATOR } from "../config/game.js?v=20261215b";
-import { ERRORS } from "../config/text.js?v=20261215b";
-import { createUuid } from "../utils/uuid.js?v=20261215b";
+import { ROOM_KEY_LENGTH, ROOM_KEY_PATTERN, ROUND_SEPARATOR } from "../config/game.js?v=20261215c";
+import { ERRORS } from "../config/text.js?v=20261215c";
+import { createUuid } from "../utils/uuid.js?v=20261215c";
 
 export class RoomKey {
   static normalize(rawKey) {

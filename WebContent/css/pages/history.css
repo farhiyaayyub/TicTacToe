@@ -7,9 +7,10 @@
 .history-card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-sm);
+  gap: var(--space-md);
   width: min(760px, 100%);
-  padding: var(--space-lg);
+  padding: var(--space-lg) var(--space-xl) var(--space-xl);
+  border: 3px solid var(--color-ink);
   border-radius: var(--radius-lg);
   background: var(--color-note);
   color: var(--color-ink);
@@ -18,9 +19,42 @@
 
 .history-header {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-md);
+  padding-bottom: var(--space-md);
+  border-bottom: 3px dashed rgba(33, 24, 27, 0.2);
+}
+
+.history-intro {
+  margin-top: var(--space-xs);
+  font-size: var(--text-sm);
+  color: var(--color-ink-soft);
+}
+
+.btn.history-back {
+  flex-shrink: 0;
+  color: var(--color-ink);
+}
+
+.history-player-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.history-player-panel[hidden],
+.history-status[hidden],
+.history-subtitle[hidden] {
+  display: none;
+}
+
+.history-player-panel .form-label {
+  font-weight: bold;
+  color: var(--color-ink);
 }
 
 .history-title {
@@ -30,7 +64,7 @@
 }
 
 .history-subtitle {
-  margin-top: var(--space-sm);
+  margin: var(--space-sm) 0 0;
   font-family: var(--font-head);
   font-size: var(--text-lg);
   font-weight: normal;
@@ -39,15 +73,97 @@
 
 .history-select {
   min-height: var(--touch);
-  padding: 0 var(--space-md);
+  padding: 0 calc(var(--space-md) * 2.5) 0 var(--space-md);
   border: 3px solid var(--color-ink);
   border-radius: var(--radius-md);
-  background: #fff;
+  background:
+    linear-gradient(45deg, transparent 50%, var(--color-ink) 50%) right 22px center / 7px 7px no-repeat,
+    linear-gradient(135deg, var(--color-ink) 50%, transparent 50%) right 15px center / 7px 7px no-repeat,
+    #fff;
+  font-family: var(--font-head);
   font-size: var(--text-md);
   color: var(--color-ink);
+  cursor: pointer;
+  appearance: none;
 }
 
-.history-player-id,
+.history-select:focus {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(255, 210, 63, 0.8);
+}
+
+.history-player-id {
+  align-self: flex-start;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: 999px;
+  background: rgba(33, 24, 27, 0.08);
+  font-family: monospace;
+  font-size: var(--text-xs);
+  color: var(--color-ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.history-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-xl) var(--space-lg);
+  border: 3px dashed rgba(33, 24, 27, 0.25);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.45);
+  text-align: center;
+}
+
+.history-empty[hidden] {
+  display: none;
+}
+
+.history-empty-marks {
+  display: flex;
+  gap: var(--space-sm);
+  font-family: var(--font-head);
+  font-size: 2.6rem;
+  line-height: 1;
+}
+
+.history-empty-x,
+.history-empty-o {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border: 3px solid var(--color-ink);
+  border-radius: var(--radius-md);
+  background: var(--color-board);
+}
+
+.history-empty-x {
+  color: var(--color-x);
+  transform: rotate(-6deg);
+}
+
+.history-empty-o {
+  color: var(--color-o);
+  transform: rotate(6deg);
+}
+
+.history-empty-title {
+  margin: var(--space-sm) 0 0;
+  font-family: var(--font-head);
+  font-size: var(--text-lg);
+  font-weight: normal;
+}
+
+.history-empty-text {
+  max-width: 34ch;
+  color: var(--color-ink-soft);
+}
+
+.history-empty .btn {
+  margin-top: var(--space-sm);
+}
+
 .history-status {
   font-size: var(--text-sm);
   color: var(--color-ink-soft);
@@ -66,11 +182,21 @@
 
 .history-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 2px solid var(--color-ink);
   background: #fff;
   border-radius: var(--radius-sm);
   overflow: hidden;
   font-size: var(--text-sm);
+}
+
+.history-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.history-table tbody tr:hover td {
+  background: #fffbe6;
 }
 
 .history-table th,
@@ -81,7 +207,11 @@
 }
 
 .history-table th {
-  background: #f4ecd0;
+  background: var(--color-ink);
+  color: var(--color-note);
+  font-family: var(--font-head);
+  font-weight: normal;
+  letter-spacing: 0.02em;
 }
 
 .history-table tr.is-selected td,
@@ -133,6 +263,10 @@
 @media (max-width: 480px) {
   .history-card {
     padding: var(--space-md);
+  }
+
+  .history-header {
+    flex-wrap: wrap;
   }
 
   .history-table th:nth-child(5),

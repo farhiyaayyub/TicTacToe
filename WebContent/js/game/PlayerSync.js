@@ -1,7 +1,7 @@
-import { MARKS, PHASES } from "../config/game.js?v=20261215b";
-import { SERVER_REPLY } from "../config/server.js?v=20261215b";
-import { TEXT } from "../config/text.js?v=20261215b";
-import { GameRules } from "./GameRules.js?v=20261215b";
+import { MARKS, PHASES } from "../config/game.js?v=20261215c";
+import { SERVER_REPLY } from "../config/server.js?v=20261215c";
+import { TEXT } from "../config/text.js?v=20261215c";
+import { GameRules } from "./GameRules.js?v=20261215c";
 
 export class PlayerSync {
   constructor(game) {

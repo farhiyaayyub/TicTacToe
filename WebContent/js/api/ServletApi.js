@@ -1,5 +1,5 @@
-import { ENDPOINTS, SERVER_REPLY, SERVER_ROOT_OVERRIDE, SERVLET_PATH } from "../config/server.js?v=20261215b";
-import { ERRORS } from "../config/text.js?v=20261215b";
+import { ENDPOINTS, SERVER_REPLY, SERVER_ROOT_OVERRIDE, SERVLET_PATH } from "../config/server.js?v=20261215c";
+import { ERRORS } from "../config/text.js?v=20261215c";
 
 export class ServletApi {
   constructor() {

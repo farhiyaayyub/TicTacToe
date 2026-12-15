@@ -1,18 +1,18 @@
-import { TEXT } from "../config/text.js?v=20261215b";
-import { HistoryApi } from "../api/HistoryApi.js?v=20261215b";
-import { ServletApi } from "../api/ServletApi.js?v=20261215b";
-import { Modal } from "../components/Modal.js?v=20261215b";
-import { Toast } from "../components/Toast.js?v=20261215b";
-import { UIComponent } from "../components/UIComponent.js?v=20261215b";
-import { GameController } from "../game/GameController.js?v=20261215b";
-import { MoveRecorder } from "../game/MoveRecorder.js?v=20261215b";
-import { GamePage } from "../pages/GamePage.js?v=20261215b";
-import { HistoryPage } from "../pages/HistoryPage.js?v=20261215b";
-import { HomePage } from "../pages/HomePage.js?v=20261215b";
-import { LobbyPage } from "../pages/LobbyPage.js?v=20261215b";
-import { copyText } from "../utils/clipboard.js?v=20261215b";
-import { ModalController } from "./ModalController.js?v=20261215b";
-import { ScreenManager } from "./ScreenManager.js?v=20261215b";
+import { TEXT } from "../config/text.js?v=20261215c";
+import { HistoryApi } from "../api/HistoryApi.js?v=20261215c";
+import { ServletApi } from "../api/ServletApi.js?v=20261215c";
+import { Modal } from "../components/Modal.js?v=20261215c";
+import { Toast } from "../components/Toast.js?v=20261215c";
+import { UIComponent } from "../components/UIComponent.js?v=20261215c";
+import { GameController } from "../game/GameController.js?v=20261215c";
+import { MoveRecorder } from "../game/MoveRecorder.js?v=20261215c";
+import { GamePage } from "../pages/GamePage.js?v=20261215c";
+import { HistoryPage } from "../pages/HistoryPage.js?v=20261215c";
+import { HomePage } from "../pages/HomePage.js?v=20261215c";
+import { LobbyPage } from "../pages/LobbyPage.js?v=20261215c";
+import { copyText } from "../utils/clipboard.js?v=20261215c";
+import { ModalController } from "./ModalController.js?v=20261215c";
+import { ScreenManager } from "./ScreenManager.js?v=20261215c";
 
 export class App extends UIComponent {
   initializeElements() {
