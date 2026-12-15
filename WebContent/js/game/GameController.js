@@ -8,15 +8,15 @@ import {
   ACTIVE_PHASES,
   RESULT_DELAY_MS,
   ROLES,
-} from "../config/game.js?v=20261215e";
-import { SERVER_REPLY } from "../config/server.js?v=20261215e";
-import { ERRORS, TEXT } from "../config/text.js?v=20261215e";
-import { GameRules } from "./GameRules.js?v=20261215e";
-import { PlayerProfile } from "./PlayerProfile.js?v=20261215e";
-import { PlayerSync } from "./PlayerSync.js?v=20261215e";
-import { Poller } from "./Poller.js?v=20261215e";
-import { RoomKey } from "./RoomKey.js?v=20261215e";
-import { SpectatorSync } from "./SpectatorSync.js?v=20261215e";
+} from "../config/game.js";
+import { SERVER_REPLY } from "../config/server.js";
+import { ERRORS, TEXT } from "../config/text.js";
+import { GameRules } from "./GameRules.js";
+import { PlayerProfile } from "./PlayerProfile.js";
+import { PlayerSync } from "./PlayerSync.js";
+import { Poller } from "./Poller.js";
+import { RoomKey } from "./RoomKey.js";
+import { SpectatorSync } from "./SpectatorSync.js";
 
 const MOVE_MESSAGES = Object.freeze({
   [MOVE_ERROR.OVER]: TEXT.TOAST_OVER,

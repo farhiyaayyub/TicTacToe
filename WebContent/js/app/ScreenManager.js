@@ -1,4 +1,4 @@
-import { PHASES } from "../config/game.js?v=20261215e";
+import { PHASES } from "../config/game.js";
 
 export class ScreenManager {
   constructor({ homePage, historyPage, lobbyPage, gamePage }) {

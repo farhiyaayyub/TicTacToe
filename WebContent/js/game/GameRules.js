@@ -7,7 +7,7 @@ import {
   MOVE_ERROR,
   OUTCOME,
   WIN_LINES,
-} from "../config/game.js?v=20261215e";
+} from "../config/game.js";
 
 export class GameRules {
   static createEmptyBoard() {

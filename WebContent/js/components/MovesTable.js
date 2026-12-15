@@ -1,6 +1,6 @@
-import { MARKS } from "../config/game.js?v=20261215e";
-import { TEXT } from "../config/text.js?v=20261215e";
-import { UIComponent } from "./UIComponent.js?v=20261215e";
+import { MARKS } from "../config/game.js";
+import { TEXT } from "../config/text.js";
+import { UIComponent } from "./UIComponent.js";
 
 const COLUMNS = [TEXT.COL_NUMBER, TEXT.COL_PLAYER, TEXT.COL_SYMBOL, TEXT.COL_CELL, TEXT.COL_DATE];
 const PLAYER_NAMES = Object.freeze({ [MARKS.X]: TEXT.PLAYER_ONE, [MARKS.O]: TEXT.PLAYER_TWO });

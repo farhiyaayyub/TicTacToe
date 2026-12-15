@@ -1,5 +1,5 @@
-import { TEXT } from "../config/text.js?v=20261215e";
-import { UIComponent } from "./UIComponent.js?v=20261215e";
+import { TEXT } from "../config/text.js";
+import { UIComponent } from "./UIComponent.js";
 
 export class PlayerCard extends UIComponent {
   initializeElements() {

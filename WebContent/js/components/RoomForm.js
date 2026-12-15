@@ -1,7 +1,7 @@
-import { ROOM_KEY_LENGTH } from "../config/game.js?v=20261215e";
-import { FORM_TEXT, TEXT } from "../config/text.js?v=20261215e";
-import { RoomKey } from "../game/RoomKey.js?v=20261215e";
-import { UIComponent, createButton } from "./UIComponent.js?v=20261215e";
+import { ROOM_KEY_LENGTH } from "../config/game.js";
+import { FORM_TEXT, TEXT } from "../config/text.js";
+import { RoomKey } from "../game/RoomKey.js";
+import { UIComponent, createButton } from "./UIComponent.js";
 
 const MODES = ["create", "join", "watch"];
 const TAB_LABELS = { create: TEXT.TAB_CREATE, join: TEXT.TAB_JOIN, watch: TEXT.TAB_WATCH };

@@ -1,6 +1,6 @@
-import { HomeHero } from "../components/HomeHero.js?v=20261215e";
-import { RoomForm } from "../components/RoomForm.js?v=20261215e";
-import { UIComponent } from "../components/UIComponent.js?v=20261215e";
+import { HomeHero } from "../components/HomeHero.js";
+import { RoomForm } from "../components/RoomForm.js";
+import { UIComponent } from "../components/UIComponent.js";
 
 export class HomePage extends UIComponent {
   initializeElements() {

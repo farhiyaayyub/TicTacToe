@@ -1,11 +1,11 @@
-import { OUTCOME, PHASES, ROLES } from "../config/game.js?v=20261215e";
-import { Board } from "../components/Board.js?v=20261215e";
-import { GameActions } from "../components/GameActions.js?v=20261215e";
-import { Scoreboard } from "../components/Scoreboard.js?v=20261215e";
-import { TopBar } from "../components/TopBar.js?v=20261215e";
-import { TurnBanner } from "../components/TurnBanner.js?v=20261215e";
-import { UIComponent } from "../components/UIComponent.js?v=20261215e";
-import { GameRules } from "../game/GameRules.js?v=20261215e";
+import { OUTCOME, PHASES, ROLES } from "../config/game.js";
+import { Board } from "../components/Board.js";
+import { GameActions } from "../components/GameActions.js";
+import { Scoreboard } from "../components/Scoreboard.js";
+import { TopBar } from "../components/TopBar.js";
+import { TurnBanner } from "../components/TurnBanner.js";
+import { UIComponent } from "../components/UIComponent.js";
+import { GameRules } from "../game/GameRules.js";
 
 export class GamePage extends UIComponent {
   initializeElements() {

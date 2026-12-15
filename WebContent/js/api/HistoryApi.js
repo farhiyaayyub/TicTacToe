@@ -1,5 +1,5 @@
-import { HISTORY_API_ROOT, HISTORY_PATHS } from "../config/server.js?v=20261215e";
-import { ERRORS } from "../config/text.js?v=20261215e";
+import { HISTORY_API_ROOT, HISTORY_PATHS } from "../config/server.js";
+import { ERRORS } from "../config/text.js";
 
 export class HistoryApi {
   saveMove(record) {

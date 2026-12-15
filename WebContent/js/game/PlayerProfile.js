@@ -1,7 +1,7 @@
-import { MARKS } from "../config/game.js?v=20261215e";
-import { TEXT } from "../config/text.js?v=20261215e";
-import { readJson, writeJson } from "../utils/storage.js?v=20261215e";
-import { createUuid } from "../utils/uuid.js?v=20261215e";
+import { MARKS } from "../config/game.js";
+import { TEXT } from "../config/text.js";
+import { readJson, writeJson } from "../utils/storage.js";
+import { createUuid } from "../utils/uuid.js";
 
 const PLAYER_IDS_KEY = "ttt-player-ids";
 const LAST_MARK_KEY = "ttt-last-mark";
