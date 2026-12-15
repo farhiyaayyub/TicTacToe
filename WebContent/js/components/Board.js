@@ -1,6 +1,6 @@
-import { CELL_COUNT, EMPTY, MARKS } from "../config/game.js?v=20261215d";
-import { GameRules } from "../game/GameRules.js?v=20261215d";
-import { UIComponent } from "./UIComponent.js?v=20261215d";
+import { CELL_COUNT, EMPTY, MARKS } from "../config/game.js?v=20261215e";
+import { GameRules } from "../game/GameRules.js?v=20261215e";
+import { UIComponent } from "./UIComponent.js?v=20261215e";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 

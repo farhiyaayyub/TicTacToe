@@ -1,5 +1,5 @@
-import { TOAST_MS } from "../config/game.js?v=20261215d";
-import { UIComponent } from "./UIComponent.js?v=20261215d";
+import { TOAST_MS } from "../config/game.js?v=20261215e";
+import { UIComponent } from "./UIComponent.js?v=20261215e";
 
 export class Toast extends UIComponent {
   initializeElements() {

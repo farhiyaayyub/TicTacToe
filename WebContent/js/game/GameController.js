@@ -5,20 +5,18 @@ import {
   MOVE_ERROR,
   OUTCOME,
   PHASES,
+  ACTIVE_PHASES,
   RESULT_DELAY_MS,
-  RESUMABLE_PHASES,
   ROLES,
-} from "../config/game.js?v=20261215d";
-import { SERVER_REPLY } from "../config/server.js?v=20261215d";
-import { ERRORS, TEXT } from "../config/text.js?v=20261215d";
-import { GameRules } from "./GameRules.js?v=20261215d";
-import { PlayerProfile } from "./PlayerProfile.js?v=20261215d";
-import { PlayerSync } from "./PlayerSync.js?v=20261215d";
-import { Poller } from "./Poller.js?v=20261215d";
-import { RoomKey } from "./RoomKey.js?v=20261215d";
-import { SessionResume } from "./SessionResume.js?v=20261215d";
-import { SessionStore } from "./SessionStore.js?v=20261215d";
-import { SpectatorSync } from "./SpectatorSync.js?v=20261215d";
+} from "../config/game.js?v=20261215e";
+import { SERVER_REPLY } from "../config/server.js?v=20261215e";
+import { ERRORS, TEXT } from "../config/text.js?v=20261215e";
+import { GameRules } from "./GameRules.js?v=20261215e";
+import { PlayerProfile } from "./PlayerProfile.js?v=20261215e";
+import { PlayerSync } from "./PlayerSync.js?v=20261215e";
+import { Poller } from "./Poller.js?v=20261215e";
+import { RoomKey } from "./RoomKey.js?v=20261215e";
+import { SpectatorSync } from "./SpectatorSync.js?v=20261215e";
 
 const MOVE_MESSAGES = Object.freeze({
   [MOVE_ERROR.OVER]: TEXT.TOAST_OVER,
@@ -35,12 +33,20 @@ export class GameController extends EventTarget {
     this.saveFailing = false;
     this.playerSync = new PlayerSync(this);
     this.spectatorSync = new SpectatorSync(this);
-    this.resumer = new SessionResume(this);
     this.poller = new Poller({
       tick: () => this.pollOnce(),
       onConnectionLost: () => this.notify(TEXT.TOAST_CONNECTION_LOST, "error"),
       onConnectionBack: () => this.notify(TEXT.TOAST_CONNECTION_BACK),
     });
+    window.addEventListener("pagehide", () => this.handlePageHide());
+  }
+
+  handlePageHide() {
+    const { role, phase } = this.state;
+    if (role === ROLES.PLAYER && ACTIVE_PHASES.includes(phase)) {
+      this.stopPolling();
+      this.releaseServerGames();
+    }
   }
 
   static createInitialState() {
@@ -70,24 +76,11 @@ export class GameController extends EventTarget {
 
   setState(changes) {
     this.state = { ...this.state, ...changes };
-    this.saveSession();
     this.emit("change", this.state);
   }
 
   resetState() {
     this.state = GameController.createInitialState();
-  }
-
-  saveSession() {
-    const { role, phase } = this.state;
-    if (!RESUMABLE_PHASES.includes(phase)) {
-      SessionStore.clearTab();
-      return;
-    }
-    SessionStore.saveTab(this.state);
-    if (role === ROLES.PLAYER) {
-      SessionStore.saveSeat(this.state);
-    }
   }
 
   emit(name, detail) {
@@ -106,14 +99,7 @@ export class GameController extends EventTarget {
     return this.state.roundKey === roundKey && this.state.phase === phase;
   }
 
-  resumeSaved() {
-    this.resumer.resumeSaved();
-  }
-
   async createRoom(key) {
-    if (await this.resumer.rejoinSeat(key)) {
-      return;
-    }
     if (await this.recorder.wasUsed(key)) {
       throw new Error(ERRORS.KEY_USED_BEFORE);
     }
@@ -129,9 +115,6 @@ export class GameController extends EventTarget {
   }
 
   async joinRoom(key) {
-    if (await this.resumer.rejoinSeat(key)) {
-      return;
-    }
     const reply = await this.api.createGame(key);
     if (reply === SERVER_REPLY.ALREADY_STARTED) {
       throw new Error(ERRORS.ROOM_FULL);
@@ -190,7 +173,6 @@ export class GameController extends EventTarget {
   leaveGame() {
     this.stopPolling();
     this.releaseServerGames();
-    this.forgetSeat();
     this.resetState();
     this.setState({});
   }
@@ -198,15 +180,7 @@ export class GameController extends EventTarget {
   endSession() {
     this.stopPolling();
     this.releaseServerGames();
-    this.forgetSeat();
     this.setState({ phase: PHASES.ENDED, resultVisible: false });
-  }
-
-  forgetSeat() {
-    const { role, baseKey, myMark } = this.state;
-    if (role === ROLES.PLAYER && baseKey) {
-      SessionStore.clearSeat(baseKey, myMark);
-    }
   }
 
   releaseServerGames() {

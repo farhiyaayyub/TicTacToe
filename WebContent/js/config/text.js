@@ -79,8 +79,6 @@ export const TEXT = Object.freeze({
   TOAST_OVER: "This round is over.",
   TOAST_JOINED_EXISTING: "Someone was waiting in that room, so you joined as Player 2 (O).",
   TOAST_RESTARTED: "Your opponent restarted the round.",
-  TOAST_RESUMED: "Welcome back! You are in the same game again.",
-  TOAST_REJOINED: "Welcome back! You got your seat back in this room.",
   TOAST_CONNECTION_LOST: "Connection lost. Trying again...",
   TOAST_CONNECTION_BACK: "Connected again.",
 

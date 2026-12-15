@@ -1,5 +1,5 @@
-import { HOW_TO_PLAY_STEPS } from "../config/text.js?v=20261215d";
-import { UIComponent } from "./UIComponent.js?v=20261215d";
+import { HOW_TO_PLAY_STEPS } from "../config/text.js?v=20261215e";
+import { UIComponent } from "./UIComponent.js?v=20261215e";
 
 export class HowToPlay extends UIComponent {
   initializeElements() {

@@ -1,4 +1,4 @@
-import { MAX_FAILED_POLLS, POLL_INTERVAL_MS } from "../config/game.js?v=20261215d";
+import { MAX_FAILED_POLLS, POLL_INTERVAL_MS } from "../config/game.js?v=20261215e";
 
 export class Poller {
   constructor(handlers) {

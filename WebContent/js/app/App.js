@@ -1,18 +1,18 @@
-import { TEXT } from "../config/text.js?v=20261215d";
-import { HistoryApi } from "../api/HistoryApi.js?v=20261215d";
-import { ServletApi } from "../api/ServletApi.js?v=20261215d";
-import { Modal } from "../components/Modal.js?v=20261215d";
-import { Toast } from "../components/Toast.js?v=20261215d";
-import { UIComponent } from "../components/UIComponent.js?v=20261215d";
-import { GameController } from "../game/GameController.js?v=20261215d";
-import { MoveRecorder } from "../game/MoveRecorder.js?v=20261215d";
-import { GamePage } from "../pages/GamePage.js?v=20261215d";
-import { HistoryPage } from "../pages/HistoryPage.js?v=20261215d";
-import { HomePage } from "../pages/HomePage.js?v=20261215d";
-import { LobbyPage } from "../pages/LobbyPage.js?v=20261215d";
-import { copyText } from "../utils/clipboard.js?v=20261215d";
-import { ModalController } from "./ModalController.js?v=20261215d";
-import { ScreenManager } from "./ScreenManager.js?v=20261215d";
+import { TEXT } from "../config/text.js?v=20261215e";
+import { HistoryApi } from "../api/HistoryApi.js?v=20261215e";
+import { ServletApi } from "../api/ServletApi.js?v=20261215e";
+import { Modal } from "../components/Modal.js?v=20261215e";
+import { Toast } from "../components/Toast.js?v=20261215e";
+import { UIComponent } from "../components/UIComponent.js?v=20261215e";
+import { GameController } from "../game/GameController.js?v=20261215e";
+import { MoveRecorder } from "../game/MoveRecorder.js?v=20261215e";
+import { GamePage } from "../pages/GamePage.js?v=20261215e";
+import { HistoryPage } from "../pages/HistoryPage.js?v=20261215e";
+import { HomePage } from "../pages/HomePage.js?v=20261215e";
+import { LobbyPage } from "../pages/LobbyPage.js?v=20261215e";
+import { copyText } from "../utils/clipboard.js?v=20261215e";
+import { ModalController } from "./ModalController.js?v=20261215e";
+import { ScreenManager } from "./ScreenManager.js?v=20261215e";
 
 export class App extends UIComponent {
   initializeElements() {
@@ -80,7 +80,6 @@ export class App extends UIComponent {
 
   start() {
     this.update(this.game.getState());
-    this.game.resumeSaved();
   }
 
   update(state) {

@@ -1,8 +1,8 @@
-import { REPLAY_STEP_MS } from "../config/game.js?v=20261215d";
-import { TEXT } from "../config/text.js?v=20261215d";
-import { GameRules } from "../game/GameRules.js?v=20261215d";
-import { Board } from "./Board.js?v=20261215d";
-import { UIComponent, createButton } from "./UIComponent.js?v=20261215d";
+import { REPLAY_STEP_MS } from "../config/game.js?v=20261215e";
+import { TEXT } from "../config/text.js?v=20261215e";
+import { GameRules } from "../game/GameRules.js?v=20261215e";
+import { Board } from "./Board.js?v=20261215e";
+import { UIComponent, createButton } from "./UIComponent.js?v=20261215e";
 
 export class ReplayBoard extends UIComponent {
   initializeElements() {

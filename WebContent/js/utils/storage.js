@@ -12,10 +12,3 @@ export function writeJson(storage, key, value) {
   } catch (error) {
   }
 }
-
-export function removeKey(storage, key) {
-  try {
-    storage.removeItem(key);
-  } catch (error) {
-  }
-}

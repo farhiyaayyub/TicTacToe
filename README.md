@@ -47,13 +47,18 @@ The game still works when the web service is down: moves are not saved and one m
 - The History screen calls `GET /api/v1/players/{playerid}/games` (5 per page) and
   `GET /api/v1/games/{gameid}`, and shows the service's `msg` when a call fails.
 
-## Coming back
+## Leaving the game
 
-- **Refresh**: the player goes straight back to the same game (room, mark, board and score).
-- **Closed tab**: open the page again in the **same browser** and *Join* with the same room code
-  to get the same seat (X or O) back.
-- **Leave** ends the game on purpose: the room is deleted and the opponent sees that the game
-  ended.
+- **Leave** ends the game: the room is reset on the server and the opponent sees "Opponent left".
+- **Closing or refreshing the tab** does the same. The browser fires `pagehide`, and the page
+  sends one reset request with `fetch(..., { keepalive: true })` so it still goes out while the
+  tab closes. There is no heartbeat or timer: the opponent finds out on its normal board poll
+  (about one second).
+- A spectator closing the tab does not end the game.
+- If the browser crashes or the network drops, no `pagehide` is sent; the opponent can still
+  press *Leave*.
+- Nothing about the game is kept in the browser. Only the two playerids (for History) are kept in
+  `localStorage`.
 
 ## Project structure
 
@@ -79,17 +84,16 @@ WebContent/
     │                          GameActions, Scoreboard, PlayerCard, HomeHero, RoomForm,
     │                          HowToPlay, Modal, Toast, GamesTable, MovesTable, ReplayBoard
     ├── game/
-    │   ├── GameController.js  game state and actions (create, join, watch, play, leave)
+    │   ├── GameController.js  game state and actions (create, join, watch, play, leave,
+    │   │                      tab close)
     │   ├── PlayerSync.js      what a player asks the servlets every second
     │   ├── SpectatorSync.js   what a spectator asks the servlets
-    │   ├── SessionResume.js   coming back after a refresh or a closed tab
     │   ├── Poller.js          polling every second, connection lost / back
     │   ├── MoveRecorder.js    saves my move to the web service
     │   ├── GameRules.js       win, draw, turn, valid moves
     │   ├── RoomKey.js         room code (UUID) and round keys
     │   ├── GameId.js          gameid (UUID v5) of a round
-    │   ├── PlayerProfile.js   Player 1 / Player 2 playerid
-    │   └── SessionStore.js    saves the game in the browser
+    │   └── PlayerProfile.js   Player 1 / Player 2 playerid
     ├── api/
     │   ├── ServletApi.js      createGame, move, reset, check, board
     │   └── HistoryApi.js      save a move, games of a player, moves of a game
@@ -133,7 +137,7 @@ No `innerHTML` and no `alert()`. Text goes in with `textContent`, elements are c
 | Play again with the same player | `GameController.playAgain()` (new round key `ROOM-R2` ...) |
 | Restart mid-round | `GameController.restartRound()`, `PlayerSync.handleRoundGone()` |
 | Game ends when a player leaves | `GameController.leaveGame()`, `endSession()` |
-| Come back after a refresh or a closed tab | `SessionResume.js`, `SessionStore.js` |
+| Game ends when a player closes the tab | `GameController.handlePageHide()`, `ServletApi.resetGameOnExit()` |
 | Save every move to the web service | `MoveRecorder.js`, `HistoryApi.saveMove()` |
 | History link, games table, moves in date order | `HomeHero.js`, `HistoryPage.js`, `GamesTable.js`, `MovesTable.js` |
 | Replay every 2 seconds with a Replay button | `ReplayBoard.js` |

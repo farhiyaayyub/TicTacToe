@@ -1,6 +1,6 @@
-import { ERRORS } from "../config/text.js?v=20261215d";
-import { formatDateTime } from "../utils/dates.js?v=20261215d";
-import { GameId } from "./GameId.js?v=20261215d";
+import { ERRORS } from "../config/text.js?v=20261215e";
+import { formatDateTime } from "../utils/dates.js?v=20261215e";
+import { GameId } from "./GameId.js?v=20261215e";
 
 export class MoveRecorder {
   constructor(historyApi) {

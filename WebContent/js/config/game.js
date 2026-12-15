@@ -34,7 +34,7 @@ export const PHASES = Object.freeze({
   ENDED: "ended",
 });
 
-export const RESUMABLE_PHASES = Object.freeze([
+export const ACTIVE_PHASES =Object.freeze([
   PHASES.LOBBY,
   PHASES.PLAYING,
   PHASES.ROUND_OVER,
