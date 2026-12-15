@@ -1,10 +1,10 @@
-import { HISTORY_PAGE_SIZE } from "../config/server.js?v=20261215c";
-import { TEXT } from "../config/text.js?v=20261215c";
-import { GamesTable } from "../components/GamesTable.js?v=20261215c";
-import { MovesTable } from "../components/MovesTable.js?v=20261215c";
-import { ReplayBoard } from "../components/ReplayBoard.js?v=20261215c";
-import { UIComponent, createButton } from "../components/UIComponent.js?v=20261215c";
-import { PlayerProfile } from "../game/PlayerProfile.js?v=20261215c";
+import { HISTORY_PAGE_SIZE } from "../config/server.js?v=20261215d";
+import { TEXT } from "../config/text.js?v=20261215d";
+import { GamesTable } from "../components/GamesTable.js?v=20261215d";
+import { MovesTable } from "../components/MovesTable.js?v=20261215d";
+import { ReplayBoard } from "../components/ReplayBoard.js?v=20261215d";
+import { UIComponent, createButton } from "../components/UIComponent.js?v=20261215d";
+import { PlayerProfile } from "../game/PlayerProfile.js?v=20261215d";
 
 export class HistoryPage extends UIComponent {
   initializeElements() {

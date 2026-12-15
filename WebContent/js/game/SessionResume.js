@@ -1,9 +1,9 @@
-import { MARKS, PHASES, RESUMABLE_PHASES, ROLES } from "../config/game.js?v=20261215c";
-import { TEXT } from "../config/text.js?v=20261215c";
-import { GameRules } from "./GameRules.js?v=20261215c";
-import { PlayerProfile } from "./PlayerProfile.js?v=20261215c";
-import { RoomKey } from "./RoomKey.js?v=20261215c";
-import { SessionStore } from "./SessionStore.js?v=20261215c";
+import { MARKS, PHASES, RESUMABLE_PHASES, ROLES } from "../config/game.js?v=20261215d";
+import { TEXT } from "../config/text.js?v=20261215d";
+import { GameRules } from "./GameRules.js?v=20261215d";
+import { PlayerProfile } from "./PlayerProfile.js?v=20261215d";
+import { RoomKey } from "./RoomKey.js?v=20261215d";
+import { SessionStore } from "./SessionStore.js?v=20261215d";
 
 export class SessionResume {
   constructor(game) {

@@ -1,7 +1,7 @@
-import { ROOM_KEY_LENGTH } from "../config/game.js?v=20261215c";
-import { ERRORS, FORM_TEXT, TEXT } from "../config/text.js?v=20261215c";
-import { RoomKey } from "../game/RoomKey.js?v=20261215c";
-import { UIComponent, createButton } from "./UIComponent.js?v=20261215c";
+import { ROOM_KEY_LENGTH } from "../config/game.js?v=20261215d";
+import { FORM_TEXT, TEXT } from "../config/text.js?v=20261215d";
+import { RoomKey } from "../game/RoomKey.js?v=20261215d";
+import { UIComponent, createButton } from "./UIComponent.js?v=20261215d";
 
 const MODES = ["create", "join", "watch"];
 const TAB_LABELS = { create: TEXT.TAB_CREATE, join: TEXT.TAB_JOIN, watch: TEXT.TAB_WATCH };
@@ -107,8 +107,6 @@ export class RoomForm extends UIComponent {
     this.formDescription.textContent = text.description;
     this.keyLabel.textContent = text.label;
     this.keyInput.placeholder = text.placeholder;
-    this.keyInput.readOnly = text.readOnly;
-    this.keyInput.tabIndex = text.readOnly ? -1 : 0;
     this.keyInput.value = "";
     this.generateButton.hidden = !text.allowGenerate;
     this.submitButton.textContent = text.submit;
@@ -116,9 +114,8 @@ export class RoomForm extends UIComponent {
   }
 
   readForm() {
-    const text = FORM_TEXT[this.mode];
     const key = RoomKey.normalize(this.keyInput.value);
-    const error = text.allowGenerate && key === "" ? ERRORS.KEY_GENERATE : RoomKey.validate(key);
+    const error = RoomKey.validate(key);
     if (error) {
       this.showError(error);
       return null;

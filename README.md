@@ -22,8 +22,10 @@ The game still works when the web service is down: moves are not saved and one m
 
 ## How to play
 
-1. **Create**: press *Generate* to get a room code (the first 8 characters of
-   a UUID). The code cannot be typed. Press *Create room*. You are Player 1 (X) and go first.
+1. **Create**: type your own room code (8 characters, 0-9 and A-F) or press *Generate* to get
+   one (the first 8 characters of a UUID). Press *Create room*. You are Player 1 (X) and go first.
+   A code that was already used for a saved game is refused, so old game history is never mixed
+   with a new game.
 2. **Share**: send the room code to your friend. They press *Join* and type the code
    (Player 2, O). No names are needed: the players are saved as "Player 1" and "Player 2".
 3. **Lobby**: both wait in the lobby until the two players are in, then the game starts.

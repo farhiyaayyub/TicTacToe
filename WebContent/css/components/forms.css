@@ -56,11 +56,6 @@
   border-color: var(--color-danger);
 }
 
-.key-input[readonly] {
-  background: #f4ecd0;
-  cursor: default;
-}
-
 .form-error {
   min-height: 1.3em;
   font-size: var(--text-sm);

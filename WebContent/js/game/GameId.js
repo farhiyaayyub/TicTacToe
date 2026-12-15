@@ -1,5 +1,5 @@
-import { GAME_ID_NAMESPACE } from "../config/game.js?v=20261215c";
-import { bytesToUuid, uuidToBytes } from "../utils/uuid.js?v=20261215c";
+import { GAME_ID_NAMESPACE } from "../config/game.js?v=20261215d";
+import { bytesToUuid, uuidToBytes } from "../utils/uuid.js?v=20261215d";
 
 const NAMESPACE_BYTES = uuidToBytes(GAME_ID_NAMESPACE);
 const UUID_BYTES = 16;

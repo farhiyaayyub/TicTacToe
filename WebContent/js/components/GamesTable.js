@@ -1,5 +1,5 @@
-import { TEXT } from "../config/text.js?v=20261215c";
-import { UIComponent, createButton } from "./UIComponent.js?v=20261215c";
+import { TEXT } from "../config/text.js?v=20261215d";
+import { UIComponent, createButton } from "./UIComponent.js?v=20261215d";
 
 export class GamesTable extends UIComponent {
   initializeElements() {

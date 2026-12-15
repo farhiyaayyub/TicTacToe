@@ -115,11 +115,10 @@ export const TEXT = Object.freeze({
 export const FORM_TEXT = Object.freeze({
   create: {
     title: "Create a room",
-    description: "You will be Player 1 (X) and go first. Press Generate to get your room code.",
+    description: "You will be Player 1 (X) and go first. Type your own code or press Generate.",
     label: "Room code",
-    placeholder: "None yet",
+    placeholder: "e.g. 3F9A1C7B",
     submit: "Create room",
-    readOnly: true,
     allowGenerate: true,
     generate: "Generate",
   },
@@ -129,7 +128,6 @@ export const FORM_TEXT = Object.freeze({
     label: "Room code",
     placeholder: "e.g. 3F9A1C7B",
     submit: "Join room",
-    readOnly: false,
     allowGenerate: false,
   },
   watch: {
@@ -138,7 +136,6 @@ export const FORM_TEXT = Object.freeze({
     label: "Room code",
     placeholder: "e.g. 3F9A1C7B",
     submit: "Watch game",
-    readOnly: false,
     allowGenerate: false,
   },
 });
@@ -146,7 +143,7 @@ export const FORM_TEXT = Object.freeze({
 export const HOW_TO_PLAY_STEPS = Object.freeze([
   {
     title: "Create a room",
-    text: "Press Generate to get a room code, then Create room. You are Player 1 (X).",
+    text: "Type your own 8-character code or press Generate, then Create room. You are Player 1 (X).",
   },
   {
     title: "Share the code",
@@ -163,7 +160,7 @@ export const HOW_TO_PLAY_STEPS = Object.freeze([
 
 export const ERRORS = Object.freeze({
   KEY_REQUIRED: "Please enter a room code.",
-  KEY_GENERATE: "Press Generate to get a room code.",
+  KEY_USED_BEFORE: "That code was already used for an old game. Type a new one or press Generate.",
   KEY_INVALID: "Room codes are 8 characters: numbers 0-9 and letters A-F.",
   KEY_IN_USE: "That room is already full. Press Generate for a new code.",
   NO_ROOM: "No room found with that code. Check the code and try again.",

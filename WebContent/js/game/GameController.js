@@ -8,17 +8,17 @@ import {
   RESULT_DELAY_MS,
   RESUMABLE_PHASES,
   ROLES,
-} from "../config/game.js?v=20261215c";
-import { SERVER_REPLY } from "../config/server.js?v=20261215c";
-import { ERRORS, TEXT } from "../config/text.js?v=20261215c";
-import { GameRules } from "./GameRules.js?v=20261215c";
-import { PlayerProfile } from "./PlayerProfile.js?v=20261215c";
-import { PlayerSync } from "./PlayerSync.js?v=20261215c";
-import { Poller } from "./Poller.js?v=20261215c";
-import { RoomKey } from "./RoomKey.js?v=20261215c";
-import { SessionResume } from "./SessionResume.js?v=20261215c";
-import { SessionStore } from "./SessionStore.js?v=20261215c";
-import { SpectatorSync } from "./SpectatorSync.js?v=20261215c";
+} from "../config/game.js?v=20261215d";
+import { SERVER_REPLY } from "../config/server.js?v=20261215d";
+import { ERRORS, TEXT } from "../config/text.js?v=20261215d";
+import { GameRules } from "./GameRules.js?v=20261215d";
+import { PlayerProfile } from "./PlayerProfile.js?v=20261215d";
+import { PlayerSync } from "./PlayerSync.js?v=20261215d";
+import { Poller } from "./Poller.js?v=20261215d";
+import { RoomKey } from "./RoomKey.js?v=20261215d";
+import { SessionResume } from "./SessionResume.js?v=20261215d";
+import { SessionStore } from "./SessionStore.js?v=20261215d";
+import { SpectatorSync } from "./SpectatorSync.js?v=20261215d";
 
 const MOVE_MESSAGES = Object.freeze({
   [MOVE_ERROR.OVER]: TEXT.TOAST_OVER,
@@ -113,6 +113,9 @@ export class GameController extends EventTarget {
   async createRoom(key) {
     if (await this.resumer.rejoinSeat(key)) {
       return;
+    }
+    if (await this.recorder.wasUsed(key)) {
+      throw new Error(ERRORS.KEY_USED_BEFORE);
     }
     const reply = await this.api.createGame(key);
     if (reply === SERVER_REPLY.ALREADY_STARTED) {
