@@ -71,10 +71,6 @@ export class Modal extends UIComponent {
     }
   }
 
-  getType() {
-    return this.container.open ? this.container.dataset.modalType : "";
-  }
-
   setButtons(buttons) {
     const elements = buttons.map(({ label, variant = "primary", onClick }) => {
       const button = createButton(label, [`btn-${variant}`]);
