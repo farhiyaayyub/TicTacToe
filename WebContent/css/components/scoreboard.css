@@ -26,9 +26,19 @@
 
 .scoreboard.is-compact .player-card {
   flex: 1;
-  gap: var(--space-sm);
+  gap: var(--space-xs);
+  min-width: 0;
   padding: var(--space-sm);
   color: var(--color-chalk);
+}
+
+.scoreboard.is-compact .player-name {
+  white-space: normal;
+  line-height: 1.15;
+}
+
+.scoreboard.is-compact .player-score-value {
+  font-size: var(--text-lg);
 }
 
 .scoreboard.is-compact .player-detail,
