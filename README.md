@@ -22,21 +22,22 @@ The game still works when the web service is down: moves are not saved and one m
 
 ## How to play
 
-1. **Create**: type your name and press *Generate* to get a room code (the first 8 characters of
+1. **Create**: press *Generate* to get a room code (the first 8 characters of
    a UUID). The code cannot be typed. Press *Create room*. You are Player 1 (X) and go first.
-2. **Share**: send the room code to your friend. They press *Join*, type their name and the code
-   (Player 2, O).
+2. **Share**: send the room code to your friend. They press *Join* and type the code
+   (Player 2, O). No names are needed: the players are saved as "Player 1" and "Player 2".
 3. **Lobby**: both wait in the lobby until the two players are in, then the game starts.
 4. **Play**: take turns. Three in a row (across, down or diagonal) wins. A full board is a draw.
 5. **Next**: *Play again* starts the next round with the same opponent. Scores add up.
    *Restart* clears the board mid-round. *Leave* ends the game for both.
 6. **Watch**: anyone can press *Watch* and type the code to see a game that is being played.
-7. **History**: press *History*, choose a player, and view their games. *View* shows the moves of
+7. **History**: press *History*, choose Player 1 or Player 2, and view their games. *View* shows the moves of
    a game (oldest first) and replays them on a board, one move every 2 seconds.
 
 ## Game history
 
-- Each player gets a `playerid` (UUID) the first time their name is used in the browser.
+- The browser keeps one `playerid` (UUID) for Player 1 and one for Player 2, made the first time
+  that seat is played.
 - Each round is one game. Its `gameid` is a UUID version 5 made from the round key (room code
   and round number), so both players save to the same game without asking the server.
 - After the servlet accepts a move, the player who made it calls `POST /api/v1/games/save`.
@@ -85,7 +86,7 @@ WebContent/
     │   ├── GameRules.js       win, draw, turn, valid moves
     │   ├── RoomKey.js         room code (UUID) and round keys
     │   ├── GameId.js          gameid (UUID v5) of a round
-    │   ├── PlayerProfile.js   player name and playerid
+    │   ├── PlayerProfile.js   Player 1 / Player 2 playerid
     │   └── SessionStore.js    saves the game in the browser
     ├── api/
     │   ├── ServletApi.js      createGame, move, reset, check, board

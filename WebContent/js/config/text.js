@@ -1,5 +1,3 @@
-import { PLAYER_NAME_MAX } from "./game.js?v=20261215a";
-
 export const TEXT = Object.freeze({
   APP_TITLE: "Tic Tac Toe",
   TAGLINE: "Two players, two screens, one room code. Three in a row wins!",
@@ -24,8 +22,6 @@ export const TEXT = Object.freeze({
   PLAYER_TWO: "Player 2",
   SPECTATING: "Spectating",
   VERSUS: "VS",
-  NAME_LABEL: "Your name",
-  NAME_PLACEHOLDER: "e.g. Alice",
 
   RESTART: "Restart",
   LEAVE: "Leave",
@@ -118,11 +114,10 @@ export const FORM_TEXT = Object.freeze({
     title: "Create a room",
     description: "You will be Player 1 (X) and go first. Press Generate to get your room code.",
     label: "Room code",
-    placeholder: "Press Generate",
+    placeholder: "None yet",
     submit: "Create room",
     readOnly: true,
     allowGenerate: true,
-    askName: true,
     generate: "Generate",
   },
   join: {
@@ -133,7 +128,6 @@ export const FORM_TEXT = Object.freeze({
     submit: "Join room",
     readOnly: false,
     allowGenerate: false,
-    askName: true,
   },
   watch: {
     title: "Watch a game",
@@ -143,18 +137,17 @@ export const FORM_TEXT = Object.freeze({
     submit: "Watch game",
     readOnly: false,
     allowGenerate: false,
-    askName: false,
   },
 });
 
 export const HOW_TO_PLAY_STEPS = Object.freeze([
   {
     title: "Create a room",
-    text: "Type your name and press Generate to get a room code. You are X.",
+    text: "Press Generate to get a room code, then Create room. You are Player 1 (X).",
   },
   {
     title: "Share the code",
-    text: "Send the code to a friend. They press Join and type it. They are O.",
+    text: "Send the code to a friend. They press Join and type it. They are Player 2 (O).",
   },
   { title: "Wait in the lobby", text: "The game starts once both players are in the room." },
   { title: "Take turns", text: "X goes first. Tap an empty square on your turn." },
@@ -175,9 +168,6 @@ export const ERRORS = Object.freeze({
   ROOM_FULL: "That room already has two players. You can watch it instead.",
   SERVER_DOWN: "Cannot reach the game server. Is Payara running?",
   UNEXPECTED: "The server sent an unexpected reply. Please try again.",
-  NAME_REQUIRED: "Please enter your name.",
-  NAME_TOO_LONG: `Names are at most ${PLAYER_NAME_MAX} characters.`,
-  NAME_INVALID: "Names cannot contain commas or line breaks.",
   HISTORY_OFFLINE: "Cannot reach the history service. Is it running on port 8081?",
   HISTORY_UNEXPECTED: "The history service sent an unexpected reply.",
   SAVE_UNSUPPORTED: "Moves cannot be saved here. Open the game at http://localhost:8080.",

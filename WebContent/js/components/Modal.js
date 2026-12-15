@@ -1,4 +1,4 @@
-import { UIComponent, createButton } from "./UIComponent.js?v=20261215a";
+import { UIComponent, createButton } from "./UIComponent.js?v=20261215b";
 
 export class Modal extends UIComponent {
   initializeElements() {

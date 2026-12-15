@@ -1,8 +1,8 @@
-import { MARKS, OUTCOME, PHASES, ROLES } from "../config/game.js?v=20261215a";
-import { TEXT } from "../config/text.js?v=20261215a";
-import { GameRules } from "../game/GameRules.js?v=20261215a";
-import { PlayerCard } from "./PlayerCard.js?v=20261215a";
-import { UIComponent } from "./UIComponent.js?v=20261215a";
+import { MARKS, OUTCOME, PHASES, ROLES } from "../config/game.js?v=20261215b";
+import { TEXT } from "../config/text.js?v=20261215b";
+import { GameRules } from "../game/GameRules.js?v=20261215b";
+import { PlayerCard } from "./PlayerCard.js?v=20261215b";
+import { UIComponent } from "./UIComponent.js?v=20261215b";
 
 export class Scoreboard extends UIComponent {
   initializeElements() {

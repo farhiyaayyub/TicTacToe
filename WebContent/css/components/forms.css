@@ -61,22 +61,6 @@
   cursor: default;
 }
 
-.name-input {
-  width: 100%;
-  min-height: var(--touch);
-  padding: 0 var(--space-md);
-  border: 3px solid var(--color-ink);
-  border-radius: var(--radius-md);
-  background: #fff;
-  font-size: var(--text-md);
-  color: var(--color-ink);
-}
-
-.name-input:focus {
-  outline: none;
-  box-shadow: 0 0 0 4px rgba(255, 210, 63, 0.7);
-}
-
 .form-error {
   min-height: 1.3em;
   font-size: var(--text-sm);

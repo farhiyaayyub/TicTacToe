@@ -1,54 +1,37 @@
-import { PLAYER_NAME_FORBIDDEN, PLAYER_NAME_FORBIDDEN_ALL, PLAYER_NAME_MAX } from "../config/game.js?v=20261215a";
-import { ERRORS } from "../config/text.js?v=20261215a";
-import { readJson, writeJson } from "../utils/storage.js?v=20261215a";
-import { createUuid } from "../utils/uuid.js?v=20261215a";
+import { MARKS } from "../config/game.js?v=20261215b";
+import { TEXT } from "../config/text.js?v=20261215b";
+import { readJson, writeJson } from "../utils/storage.js?v=20261215b";
+import { createUuid } from "../utils/uuid.js?v=20261215b";
 
-const PLAYERS_KEY = "ttt-players";
-const LAST_PLAYER_KEY = "ttt-last-player";
+const PLAYER_IDS_KEY = "ttt-player-ids";
+const LAST_MARK_KEY = "ttt-last-mark";
+const NAMES = Object.freeze({ [MARKS.X]: TEXT.PLAYER_ONE, [MARKS.O]: TEXT.PLAYER_TWO });
 
 export class PlayerProfile {
-  static normalize(rawName) {
-    return String(rawName).trim();
-  }
-
-  static clean(rawName) {
-    return String(rawName).replace(PLAYER_NAME_FORBIDDEN_ALL, "");
-  }
-
-  static validate(name) {
-    if (name.length === 0) {
-      return ERRORS.NAME_REQUIRED;
+  static forMark(mark) {
+    const ids = PlayerProfile.readIds();
+    if (!ids[mark]) {
+      ids[mark] = createUuid();
+      writeJson(localStorage, PLAYER_IDS_KEY, ids);
     }
-    if (name.length > PLAYER_NAME_MAX) {
-      return ERRORS.NAME_TOO_LONG;
-    }
-    if (PLAYER_NAME_FORBIDDEN.test(name)) {
-      return ERRORS.NAME_INVALID;
-    }
-    return null;
-  }
-
-  static getOrCreate(name) {
-    const players = PlayerProfile.readAll();
-    const key = name.toLowerCase();
-    const player = { id: players[key] ? players[key].id : createUuid(), name };
-    players[key] = player;
-    writeJson(localStorage, PLAYERS_KEY, players);
-    writeJson(localStorage, LAST_PLAYER_KEY, key);
-    return player;
+    writeJson(localStorage, LAST_MARK_KEY, mark);
+    return { id: ids[mark], name: NAMES[mark] };
   }
 
   static list() {
-    return Object.values(PlayerProfile.readAll()).sort((a, b) => a.name.localeCompare(b.name));
+    const ids = PlayerProfile.readIds();
+    return [MARKS.X, MARKS.O]
+      .filter((mark) => ids[mark])
+      .map((mark) => ({ id: ids[mark], name: NAMES[mark] }));
   }
 
-  static getLast() {
-    const key = readJson(localStorage, LAST_PLAYER_KEY);
-    return PlayerProfile.readAll()[key] || null;
+  static getLastId() {
+    const ids = PlayerProfile.readIds();
+    return ids[readJson(localStorage, LAST_MARK_KEY)] || null;
   }
 
-  static readAll() {
-    const players = readJson(localStorage, PLAYERS_KEY);
-    return players && typeof players === "object" ? players : {};
+  static readIds() {
+    const ids = readJson(localStorage, PLAYER_IDS_KEY);
+    return ids && typeof ids === "object" ? ids : {};
   }
 }

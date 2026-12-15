@@ -1,7 +1,7 @@
-import { MARKS } from "../config/game.js?v=20261215a";
-import { TEXT } from "../config/text.js?v=20261215a";
-import { PlayerCard } from "../components/PlayerCard.js?v=20261215a";
-import { UIComponent, createButton } from "../components/UIComponent.js?v=20261215a";
+import { MARKS } from "../config/game.js?v=20261215b";
+import { TEXT } from "../config/text.js?v=20261215b";
+import { PlayerCard } from "../components/PlayerCard.js?v=20261215b";
+import { UIComponent, createButton } from "../components/UIComponent.js?v=20261215b";
 
 export class LobbyPage extends UIComponent {
   initializeElements() {
@@ -81,7 +81,7 @@ export class LobbyPage extends UIComponent {
 
   static getSlot(state, mark, isReady) {
     const label = mark === MARKS.X ? TEXT.PLAYER_ONE : TEXT.PLAYER_TWO;
-    const you = mark === state.myMark ? ` (${state.playerName || TEXT.YOU})` : "";
+    const you = mark === state.myMark ? ` (${TEXT.YOU})` : "";
     return {
       name: `${label}${you}`,
       detail: isReady ? TEXT.LOBBY_JOINED : TEXT.LOBBY_WAITING,

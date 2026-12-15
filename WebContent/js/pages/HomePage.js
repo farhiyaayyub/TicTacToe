@@ -1,6 +1,6 @@
-import { HomeHero } from "../components/HomeHero.js?v=20261215a";
-import { RoomForm } from "../components/RoomForm.js?v=20261215a";
-import { UIComponent } from "../components/UIComponent.js?v=20261215a";
+import { HomeHero } from "../components/HomeHero.js?v=20261215b";
+import { RoomForm } from "../components/RoomForm.js?v=20261215b";
+import { UIComponent } from "../components/UIComponent.js?v=20261215b";
 
 export class HomePage extends UIComponent {
   initializeElements() {
@@ -9,7 +9,7 @@ export class HomePage extends UIComponent {
       onHowToPlay: () => this.props.onHowToPlay(),
       onHistory: () => this.props.onHistory(),
     });
-    this.roomForm = new RoomForm({ onSubmit: (mode, key, name) => this.props.onSubmit(mode, key, name) });
+    this.roomForm = new RoomForm({ onSubmit: (mode, key) => this.props.onSubmit(mode, key) });
   }
 
   setAttributes() {

@@ -1,18 +1,18 @@
-import { TEXT } from "../config/text.js?v=20261215a";
-import { HistoryApi } from "../api/HistoryApi.js?v=20261215a";
-import { ServletApi } from "../api/ServletApi.js?v=20261215a";
-import { Modal } from "../components/Modal.js?v=20261215a";
-import { Toast } from "../components/Toast.js?v=20261215a";
-import { UIComponent } from "../components/UIComponent.js?v=20261215a";
-import { GameController } from "../game/GameController.js?v=20261215a";
-import { MoveRecorder } from "../game/MoveRecorder.js?v=20261215a";
-import { GamePage } from "../pages/GamePage.js?v=20261215a";
-import { HistoryPage } from "../pages/HistoryPage.js?v=20261215a";
-import { HomePage } from "../pages/HomePage.js?v=20261215a";
-import { LobbyPage } from "../pages/LobbyPage.js?v=20261215a";
-import { copyText } from "../utils/clipboard.js?v=20261215a";
-import { ModalController } from "./ModalController.js?v=20261215a";
-import { ScreenManager } from "./ScreenManager.js?v=20261215a";
+import { TEXT } from "../config/text.js?v=20261215b";
+import { HistoryApi } from "../api/HistoryApi.js?v=20261215b";
+import { ServletApi } from "../api/ServletApi.js?v=20261215b";
+import { Modal } from "../components/Modal.js?v=20261215b";
+import { Toast } from "../components/Toast.js?v=20261215b";
+import { UIComponent } from "../components/UIComponent.js?v=20261215b";
+import { GameController } from "../game/GameController.js?v=20261215b";
+import { MoveRecorder } from "../game/MoveRecorder.js?v=20261215b";
+import { GamePage } from "../pages/GamePage.js?v=20261215b";
+import { HistoryPage } from "../pages/HistoryPage.js?v=20261215b";
+import { HomePage } from "../pages/HomePage.js?v=20261215b";
+import { LobbyPage } from "../pages/LobbyPage.js?v=20261215b";
+import { copyText } from "../utils/clipboard.js?v=20261215b";
+import { ModalController } from "./ModalController.js?v=20261215b";
+import { ScreenManager } from "./ScreenManager.js?v=20261215b";
 
 export class App extends UIComponent {
   initializeElements() {
@@ -27,7 +27,7 @@ export class App extends UIComponent {
       runAction: (action) => this.runAction(action),
     });
     this.homePage = new HomePage({
-      onSubmit: (mode, key, name) => this.handleHomeSubmit(mode, key, name),
+      onSubmit: (mode, key) => this.handleHomeSubmit(mode, key),
       onHowToPlay: () => this.modals.openHowToPlay(),
       onHistory: () => this.screens.openHistory(this.game.getState()),
     });
@@ -88,14 +88,14 @@ export class App extends UIComponent {
     this.modals.sync(state);
   }
 
-  handleHomeSubmit(mode, key, name) {
+  handleHomeSubmit(mode, key) {
     if (mode === "join") {
-      return this.game.joinRoom(key, name);
+      return this.game.joinRoom(key);
     }
     if (mode === "watch") {
       return this.game.watchRoom(key);
     }
-    return this.game.createRoom(key, name);
+    return this.game.createRoom(key);
   }
 
   async runAction(action) {

@@ -8,17 +8,17 @@ import {
   RESULT_DELAY_MS,
   RESUMABLE_PHASES,
   ROLES,
-} from "../config/game.js?v=20261215a";
-import { SERVER_REPLY } from "../config/server.js?v=20261215a";
-import { ERRORS, TEXT } from "../config/text.js?v=20261215a";
-import { GameRules } from "./GameRules.js?v=20261215a";
-import { PlayerProfile } from "./PlayerProfile.js?v=20261215a";
-import { PlayerSync } from "./PlayerSync.js?v=20261215a";
-import { Poller } from "./Poller.js?v=20261215a";
-import { RoomKey } from "./RoomKey.js?v=20261215a";
-import { SessionResume } from "./SessionResume.js?v=20261215a";
-import { SessionStore } from "./SessionStore.js?v=20261215a";
-import { SpectatorSync } from "./SpectatorSync.js?v=20261215a";
+} from "../config/game.js?v=20261215b";
+import { SERVER_REPLY } from "../config/server.js?v=20261215b";
+import { ERRORS, TEXT } from "../config/text.js?v=20261215b";
+import { GameRules } from "./GameRules.js?v=20261215b";
+import { PlayerProfile } from "./PlayerProfile.js?v=20261215b";
+import { PlayerSync } from "./PlayerSync.js?v=20261215b";
+import { Poller } from "./Poller.js?v=20261215b";
+import { RoomKey } from "./RoomKey.js?v=20261215b";
+import { SessionResume } from "./SessionResume.js?v=20261215b";
+import { SessionStore } from "./SessionStore.js?v=20261215b";
+import { SpectatorSync } from "./SpectatorSync.js?v=20261215b";
 
 const MOVE_MESSAGES = Object.freeze({
   [MOVE_ERROR.OVER]: TEXT.TOAST_OVER,
@@ -110,8 +110,7 @@ export class GameController extends EventTarget {
     this.resumer.resumeSaved();
   }
 
-  async createRoom(key, name) {
-    const player = PlayerProfile.getOrCreate(name);
+  async createRoom(key) {
     if (await this.resumer.rejoinSeat(key)) {
       return;
     }
@@ -120,14 +119,13 @@ export class GameController extends EventTarget {
       throw new Error(ERRORS.KEY_IN_USE);
     }
     GameController.assertMark(reply);
-    this.startSession(ROLES.PLAYER, key, reply, player);
+    this.startSession(ROLES.PLAYER, key, reply, PlayerProfile.forMark(reply));
     if (reply === MARKS.O) {
       this.notify(TEXT.TOAST_JOINED_EXISTING);
     }
   }
 
-  async joinRoom(key, name) {
-    const player = PlayerProfile.getOrCreate(name);
+  async joinRoom(key) {
     if (await this.resumer.rejoinSeat(key)) {
       return;
     }
@@ -140,7 +138,7 @@ export class GameController extends EventTarget {
       await this.api.resetGame(key);
       throw new Error(ERRORS.NO_ROOM);
     }
-    this.startSession(ROLES.PLAYER, key, MARKS.O, player);
+    this.startSession(ROLES.PLAYER, key, MARKS.O, PlayerProfile.forMark(MARKS.O));
   }
 
   async watchRoom(key) {

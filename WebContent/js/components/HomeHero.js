@@ -1,6 +1,6 @@
-import { TEXT } from "../config/text.js?v=20261215a";
-import { HowToPlay } from "./HowToPlay.js?v=20261215a";
-import { UIComponent, createButton } from "./UIComponent.js?v=20261215a";
+import { TEXT } from "../config/text.js?v=20261215b";
+import { HowToPlay } from "./HowToPlay.js?v=20261215b";
+import { UIComponent, createButton } from "./UIComponent.js?v=20261215b";
 
 export class HomeHero extends UIComponent {
   initializeElements() {

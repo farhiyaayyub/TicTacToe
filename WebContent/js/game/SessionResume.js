@@ -1,9 +1,9 @@
-import { MARKS, PHASES, RESUMABLE_PHASES, ROLES } from "../config/game.js?v=20261215a";
-import { TEXT } from "../config/text.js?v=20261215a";
-import { GameRules } from "./GameRules.js?v=20261215a";
-import { PlayerProfile } from "./PlayerProfile.js?v=20261215a";
-import { RoomKey } from "./RoomKey.js?v=20261215a";
-import { SessionStore } from "./SessionStore.js?v=20261215a";
+import { MARKS, PHASES, RESUMABLE_PHASES, ROLES } from "../config/game.js?v=20261215b";
+import { TEXT } from "../config/text.js?v=20261215b";
+import { GameRules } from "./GameRules.js?v=20261215b";
+import { PlayerProfile } from "./PlayerProfile.js?v=20261215b";
+import { RoomKey } from "./RoomKey.js?v=20261215b";
+import { SessionStore } from "./SessionStore.js?v=20261215b";
 
 export class SessionResume {
   constructor(game) {
@@ -72,8 +72,8 @@ export class SessionResume {
     if (saved.playerId && saved.playerName) {
       return { name: saved.playerName, id: saved.playerId };
     }
-    const last = saved.role === ROLES.PLAYER ? PlayerProfile.getLast() : null;
-    return last || { name: "", id: "" };
+    const canUseMark = saved.role === ROLES.PLAYER && (saved.myMark === MARKS.X || saved.myMark === MARKS.O);
+    return canUseMark ? PlayerProfile.forMark(saved.myMark) : { name: "", id: "" };
   }
 
   handlePageHide() {

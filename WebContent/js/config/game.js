@@ -22,10 +22,6 @@ export const MAX_WATCH_ROUNDS = 20;
 
 export const GAME_ID_NAMESPACE = "6f2c1d4e-8a3b-4c5d-9e7f-0a1b2c3d4e5f";
 
-export const PLAYER_NAME_MAX = 20;
-export const PLAYER_NAME_FORBIDDEN = /[,\r\n]/;
-export const PLAYER_NAME_FORBIDDEN_ALL = /[,\r\n]/g;
-
 export const ROLES = Object.freeze({ PLAYER: "player", SPECTATOR: "spectator" });
 
 export const PHASES = Object.freeze({

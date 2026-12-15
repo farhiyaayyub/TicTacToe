@@ -1,5 +1,5 @@
-import { TEXT } from "../config/text.js?v=20261215a";
-import { UIComponent } from "./UIComponent.js?v=20261215a";
+import { TEXT } from "../config/text.js?v=20261215b";
+import { UIComponent } from "./UIComponent.js?v=20261215b";
 
 const COLUMNS = [TEXT.COL_NUMBER, TEXT.COL_PLAYER, TEXT.COL_SYMBOL, TEXT.COL_CELL, TEXT.COL_DATE];
 

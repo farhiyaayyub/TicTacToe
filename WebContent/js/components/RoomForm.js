@@ -1,8 +1,7 @@
-import { PLAYER_NAME_MAX, ROOM_KEY_LENGTH } from "../config/game.js?v=20261215a";
-import { ERRORS, FORM_TEXT, TEXT } from "../config/text.js?v=20261215a";
-import { PlayerProfile } from "../game/PlayerProfile.js?v=20261215a";
-import { RoomKey } from "../game/RoomKey.js?v=20261215a";
-import { UIComponent, createButton } from "./UIComponent.js?v=20261215a";
+import { ROOM_KEY_LENGTH } from "../config/game.js?v=20261215b";
+import { ERRORS, FORM_TEXT, TEXT } from "../config/text.js?v=20261215b";
+import { RoomKey } from "../game/RoomKey.js?v=20261215b";
+import { UIComponent, createButton } from "./UIComponent.js?v=20261215b";
 
 const MODES = ["create", "join", "watch"];
 const TAB_LABELS = { create: TEXT.TAB_CREATE, join: TEXT.TAB_JOIN, watch: TEXT.TAB_WATCH };
@@ -21,8 +20,6 @@ export class RoomForm extends UIComponent {
     this.form = document.createElement("form");
     this.formTitle = document.createElement("h2");
     this.formDescription = document.createElement("p");
-    this.nameLabel = document.createElement("label");
-    this.nameInput = document.createElement("input");
     this.keyLabel = document.createElement("label");
     this.inputRow = document.createElement("div");
     this.keyInput = document.createElement("input");
@@ -45,19 +42,6 @@ export class RoomForm extends UIComponent {
     this.form.noValidate = true;
     this.formTitle.classList.add("form-title");
     this.formDescription.classList.add("form-description");
-
-    this.nameLabel.classList.add("form-label");
-    this.nameLabel.htmlFor = "player-name-input";
-    this.nameLabel.textContent = TEXT.NAME_LABEL;
-    this.nameInput.id = "player-name-input";
-    this.nameInput.classList.add("name-input");
-    this.nameInput.type = "text";
-    this.nameInput.maxLength = PLAYER_NAME_MAX;
-    this.nameInput.autocomplete = "nickname";
-    this.nameInput.placeholder = TEXT.NAME_PLACEHOLDER;
-    this.nameInput.setAttribute("aria-describedby", "room-key-error");
-    const lastPlayer = PlayerProfile.getLast();
-    this.nameInput.value = lastPlayer ? lastPlayer.name : "";
 
     this.keyLabel.classList.add("form-label");
     this.keyLabel.htmlFor = "room-key-input";
@@ -86,8 +70,6 @@ export class RoomForm extends UIComponent {
     this.container.append(this.form);
     this.form.append(this.formTitle);
     this.form.append(this.formDescription);
-    this.form.append(this.nameLabel);
-    this.form.append(this.nameInput);
     this.form.append(this.keyLabel);
     this.form.append(this.inputRow);
     this.inputRow.append(this.keyInput);
@@ -109,10 +91,6 @@ export class RoomForm extends UIComponent {
       this.showError("");
     });
 
-    this.nameInput.addEventListener("input", () => {
-      this.nameInput.value = PlayerProfile.clean(this.nameInput.value);
-      this.showError("");
-    });
     this.form.addEventListener("submit", (event) => this.handleSubmit(event));
   }
 
@@ -127,8 +105,6 @@ export class RoomForm extends UIComponent {
     this.container.dataset.mode = mode;
     this.formTitle.textContent = text.title;
     this.formDescription.textContent = text.description;
-    this.nameLabel.hidden = !text.askName;
-    this.nameInput.hidden = !text.askName;
     this.keyLabel.textContent = text.label;
     this.keyInput.placeholder = text.placeholder;
     this.keyInput.readOnly = text.readOnly;
@@ -142,15 +118,12 @@ export class RoomForm extends UIComponent {
   readForm() {
     const text = FORM_TEXT[this.mode];
     const key = RoomKey.normalize(this.keyInput.value);
-    const name = text.askName ? PlayerProfile.normalize(this.nameInput.value) : "";
-    const nameError = text.askName ? PlayerProfile.validate(name) : null;
-    const keyError = text.allowGenerate && key === "" ? ERRORS.KEY_GENERATE : RoomKey.validate(key);
-    const error = nameError || keyError;
+    const error = text.allowGenerate && key === "" ? ERRORS.KEY_GENERATE : RoomKey.validate(key);
     if (error) {
       this.showError(error);
       return null;
     }
-    return { key, name };
+    return { key };
   }
 
   async handleSubmit(event) {
@@ -161,7 +134,7 @@ export class RoomForm extends UIComponent {
     }
     this.setBusy(true);
     try {
-      await this.props.onSubmit(this.mode, values.key, values.name);
+      await this.props.onSubmit(this.mode, values.key);
       this.keyInput.value = "";
     } catch (submitError) {
       this.showError(submitError.message);

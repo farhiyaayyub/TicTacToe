@@ -1,10 +1,10 @@
-import { HISTORY_PAGE_SIZE } from "../config/server.js?v=20261215a";
-import { TEXT } from "../config/text.js?v=20261215a";
-import { GamesTable } from "../components/GamesTable.js?v=20261215a";
-import { MovesTable } from "../components/MovesTable.js?v=20261215a";
-import { ReplayBoard } from "../components/ReplayBoard.js?v=20261215a";
-import { UIComponent, createButton } from "../components/UIComponent.js?v=20261215a";
-import { PlayerProfile } from "../game/PlayerProfile.js?v=20261215a";
+import { HISTORY_PAGE_SIZE } from "../config/server.js?v=20261215b";
+import { TEXT } from "../config/text.js?v=20261215b";
+import { GamesTable } from "../components/GamesTable.js?v=20261215b";
+import { MovesTable } from "../components/MovesTable.js?v=20261215b";
+import { ReplayBoard } from "../components/ReplayBoard.js?v=20261215b";
+import { UIComponent, createButton } from "../components/UIComponent.js?v=20261215b";
+import { PlayerProfile } from "../game/PlayerProfile.js?v=20261215b";
 
 export class HistoryPage extends UIComponent {
   initializeElements() {
@@ -86,7 +86,7 @@ export class HistoryPage extends UIComponent {
 
   open() {
     const players = PlayerProfile.list();
-    const last = PlayerProfile.getLast();
+    const lastId = PlayerProfile.getLastId();
     this.playerSelect.replaceChildren(...players.map((player) => {
       const option = document.createElement("option");
       option.value = player.id;
@@ -102,7 +102,7 @@ export class HistoryPage extends UIComponent {
       this.statusText.textContent = TEXT.HISTORY_NO_PLAYERS;
       return;
     }
-    const selected = last && players.some((p) => p.id === last.id) ? last.id : players[0].id;
+    const selected = players.some((p) => p.id === lastId) ? lastId : players[0].id;
     this.playerSelect.value = selected;
     this.selectPlayer(selected);
   }

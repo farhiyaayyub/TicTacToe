@@ -1,5 +1,5 @@
-import { MARKS } from "../config/game.js?v=20261215a";
-import { readJson, removeKey, writeJson } from "../utils/storage.js?v=20261215a";
+import { MARKS } from "../config/game.js?v=20261215b";
+import { readJson, removeKey, writeJson } from "../utils/storage.js?v=20261215b";
 
 const TAB_KEY = "ttt-session";
 const SEAT_PREFIX = "ttt-seat:";

@@ -1,7 +1,7 @@
-import { OUTCOME, PHASES, ROLES } from "../config/game.js?v=20261215a";
-import { TEXT } from "../config/text.js?v=20261215a";
-import { HowToPlay } from "../components/HowToPlay.js?v=20261215a";
-import { Scoreboard } from "../components/Scoreboard.js?v=20261215a";
+import { OUTCOME, PHASES, ROLES } from "../config/game.js?v=20261215b";
+import { TEXT } from "../config/text.js?v=20261215b";
+import { HowToPlay } from "../components/HowToPlay.js?v=20261215b";
+import { Scoreboard } from "../components/Scoreboard.js?v=20261215b";
 
 const STATE_MODALS = Object.freeze({
   [PHASES.REMATCH_WAIT]: "rematch",
