@@ -1,9 +1,3 @@
-/* =====================================================================
- How to Play: numbered steps
- JS: HowToPlay in js/utils/helpers.js
- Used by: home screen panel and the How to Play pop-up
- ===================================================================== */
-
 .how-to-list {
   display: grid;
   gap: var(--space-sm);

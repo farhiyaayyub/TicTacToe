@@ -1,9 +1,3 @@
-/* =====================================================================
- Utility classes
- [hidden] always hides, .visually-hidden (used when copying the room code)
- and .noscript (message shown when JavaScript is off).
- ===================================================================== */
-
 [hidden] {
   display: none !important;
 }

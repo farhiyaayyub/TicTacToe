@@ -1,9 +1,3 @@
-/* =====================================================================
- Reset and base element styles (the page never scrolls)
- Box sizing, full-height body with no scrolling, base colors and font,
- no default margins, and the keyboard focus outline.
- ===================================================================== */
-
 *,
 *::before,
 *::after {

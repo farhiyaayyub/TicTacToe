@@ -1,9 +1,3 @@
-/* =====================================================================
- Player card and its mark badge (X / O circle)
- JS: PlayerCard in js/utils/helpers.js
- Used by: lobby slots and the scoreboard
- ===================================================================== */
-
 .mark-badge {
   display: inline-grid;
   flex: none;

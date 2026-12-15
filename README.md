@@ -1,101 +1,116 @@
 # Tic Tac Toe (Chalkboard)
 
 Two-player online Tic-Tac-Toe in HTML5, CSS and JavaScript. Players stay in sync through the
-game servlets (`createGame`, `move`, `reset`, `check`, `board`) running on Payara 5, in the same
-browser or in different browsers (for example Chrome, Edge and Firefox).
+game servlets (`createGame`, `move`, `reset`, `check`, `board`) running on Payara 5. Every move is
+also saved to the Tic Tac Toe Web Service (game history), which runs separately on port 8081.
 
 ## Run it
 
-1. Deploy **`TicTacToeServer 3.war`** (the game servlets and this web app) on Payara 5 with
+1. Start the Tic Tac Toe Web Service on port 8081 (`http://localhost:8081/api/v1/health` returns
+   `{"msg":"OK"}`).
+2. Deploy **`TicTacToeServer 3.war`** (the game servlets and this web app) on Payara 5 with
    Java 8. Any context root works, for example `tictactoe` or `TicTacToeServer_3`.
-2. Open `http://localhost:8080/<context root>/` in **two windows or two browsers**, or on a phone
-   on the same Wi-Fi using the PC's IP address instead of `localhost`. Use the same URL for
-   every player.
+3. Open `http://localhost:8080/<context root>/` in **two windows or two browsers**. Use
+   `localhost`, not `127.0.0.1`: the web service only accepts requests from
+   `http://localhost:8080` and `http://127.0.0.1:5500`.
 
-To test with VS Code Live Server while Payara is running, set
-`SERVER_ROOT_OVERRIDE = "http://localhost:8080/tictactoe/"` in `js/utils/config.js`. Set it back to
-`""` before deploying.
+To test with VS Code Live Server (`http://127.0.0.1:5500`) while Payara is running, set
+`SERVER_ROOT_OVERRIDE = "http://localhost:8080/<context root>/"` in `js/config/server.js`. Set it
+back to `""` before building the WAR.
+
+The game still works when the web service is down: moves are not saved and one message is shown.
 
 ## How to play
 
-1. **Create**: press *Create room*. Leave the code empty for a random code (made from a UUID)
-   or type your own. You are Player 1 (X) and go first.
-2. **Share**: send the room code to your friend. They press *Join* and type it (Player 2, O).
+1. **Create**: type your name and press *Generate* to get a room code (the first 8 characters of
+   a UUID). The code cannot be typed. Press *Create room*. You are Player 1 (X) and go first.
+2. **Share**: send the room code to your friend. They press *Join*, type their name and the code
+   (Player 2, O).
 3. **Lobby**: both wait in the lobby until the two players are in, then the game starts.
 4. **Play**: take turns. Three in a row (across, down or diagonal) wins. A full board is a draw.
 5. **Next**: *Play again* starts the next round with the same opponent. Scores add up.
    *Restart* clears the board mid-round. *Leave* ends the game for both.
-6. **Watch**: anyone can press *Watch* and type the code to see the game live (spectator).
+6. **Watch**: anyone can press *Watch* and type the code to see a game that is being played.
+7. **History**: press *History*, choose a player, and view their games. *View* shows the moves of
+   a game (oldest first) and replays them on a board, one move every 2 seconds.
 
-## Disconnect and reconnect
+## Game history
+
+- Each player gets a `playerid` (UUID) the first time their name is used in the browser.
+- Each round is one game. Its `gameid` is a UUID version 5 made from the round key (room code
+  and round number), so both players save to the same game without asking the server.
+- After the servlet accepts a move, the player who made it calls `POST /api/v1/games/save`.
+  Spectators never save.
+- The History screen calls `GET /api/v1/players/{playerid}/games` (5 per page) and
+  `GET /api/v1/games/{gameid}`, and shows the service's `msg` when a call fails.
+
+## Coming back
 
 - **Refresh**: the player goes straight back to the same game (room, mark, board and score).
-- **Closed tab**: the game is not ended. Open the page again in the **same browser** and *Join*
-  with the same room code to get the same seat (X or O) back.
-- **Opponent disconnected**: about 6 seconds after a player's tab closes or loses connection, the
-  other player sees *Opponent disconnected* with a **2-minute countdown**. If the player comes
-  back, the game goes on. If not, the remaining player chooses *Keep waiting* or *Leave*.
-- **Leave** is the only way to end the game on purpose: the room is deleted and cannot be
-  rejoined.
-
-How it works: the game is saved in the browser (`sessionStorage` for a refresh, `localStorage`
-for a closed tab). Every second each player also sends a heartbeat by changing a small game on
-the server (`ROOM-HBX` / `ROOM-HBO`); when it stops changing, the opponent is away.
+- **Closed tab**: open the page again in the **same browser** and *Join* with the same room code
+  to get the same seat (X or O) back.
+- **Leave** ends the game on purpose: the room is deleted and the opponent sees that the game
+  ended.
 
 ## Project structure
 
 ```
 WebContent/
-├── index.html                 page shell: <div id="app">, css/main.css, main.js
+├── index.html                 page shell: <div id="app">, css/main.css, js/main.js
 ├── css/
-│   ├── main.css               entry point: @imports the files below in cascade order
-│   ├── base/                  variables (design tokens), fonts, reset, utilities, animations
+│   ├── main.css               @imports the files below in cascade order
+│   ├── base/                  variables, fonts, reset, utilities, animations
 │   ├── layout/app.css         wooden frame, chalkboard, .screen wrapper
-│   ├── components/            one file per UI component (same names as the JS classes):
-│   │                          buttons, forms, tabs, spinner, player-card, scoreboard,
-│   │                          how-to-play, board, modal, toast
-│   └── pages/                 one file per page (same as js/pages/): home, lobby, game
+│   ├── components/            one file per UI component
+│   └── pages/                 home, lobby, game, history
 ├── fonts/  images/  favicon.svg
-├── WEB-INF/web.xml            servlet mappings + welcome page (index.html)
+├── WEB-INF/web.xml            servlet mappings + welcome page
 └── js/
-    ├── main.js                App: builds the pages, picks the page and pop-up to show
-    ├── utils/
-    │   ├── config.js          all constants and all on-screen text
-    │   └── helpers.js         UIComponent (base class) + shared UI: PlayerCard, Scoreboard,
-    │                          HowToPlay, Modal, Toast
-    ├── pages/                 one class per page, each extends UIComponent
-    │   ├── HomePage.js        landing page: title, How to Play, Create / Join / Watch
-    │   ├── LobbyPage.js       waiting room with room code and player slots
-    │   └── GamePage.js        room code, scoreboard, turn indicator, Board, Restart / Leave
-    └── game/
-        ├── GameRules.js       GameRules (win, draw, turn) + RoomKey (UUID code, round keys)
-        ├── GameController.js  game flow + state + sync (create/join/watch/leave, play again,
-        │                      restart, scores, polling the server every second,
-        │                      reconnect, heartbeat and disconnect countdown)
-        ├── SessionStore.js    saves the game in the browser so a player can come back
-        └── ApiService.js      one method per servlet (createGame, move, reset, check, board)
+    ├── main.js                starts the App
+    ├── app/
+    │   ├── App.js             creates the services, pages, pop-up and toast and wires them
+    │   ├── ScreenManager.js   shows Home, History, Lobby or Game
+    │   └── ModalController.js result, waiting, game ended, Leave / Restart, How to Play
+    ├── pages/                 HomePage, LobbyPage, GamePage, HistoryPage
+    ├── components/            UIComponent (base class), Board, TopBar, TurnBanner,
+    │                          GameActions, Scoreboard, PlayerCard, HomeHero, RoomForm,
+    │                          HowToPlay, Modal, Toast, GamesTable, MovesTable, ReplayBoard
+    ├── game/
+    │   ├── GameController.js  game state and actions (create, join, watch, play, leave)
+    │   ├── PlayerSync.js      what a player asks the servlets every second
+    │   ├── SpectatorSync.js   what a spectator asks the servlets
+    │   ├── SessionResume.js   coming back after a refresh or a closed tab
+    │   ├── Poller.js          polling every second, connection lost / back
+    │   ├── MoveRecorder.js    saves my move to the web service
+    │   ├── GameRules.js       win, draw, turn, valid moves
+    │   ├── RoomKey.js         room code (UUID) and round keys
+    │   ├── GameId.js          gameid (UUID v5) of a round
+    │   ├── PlayerProfile.js   player name and playerid
+    │   └── SessionStore.js    saves the game in the browser
+    ├── api/
+    │   ├── ServletApi.js      createGame, move, reset, check, board
+    │   └── HistoryApi.js      save a move, games of a player, moves of a game
+    ├── config/                game.js (rules, timings), server.js (URLs), text.js (all text)
+    └── utils/                 storage, uuid, dates, clipboard
 ```
 
-Every page and component extends `UIComponent` from `js/utils/helpers.js`:
+Every page and component extends `UIComponent`:
 
 ```js
 class UIComponent {
     constructor(props) {
         this.props = props;
-        this.initializeElements();   // Step 1: document.createElement(...)
-        this.setAttributes();        // Step 2: ids, classes, text
-        this.appendElements();       // Step 3: build the DOM tree
-        this.bindEvents();           // Step 4: event listeners
+        this.initializeElements();
+        this.setAttributes();
+        this.appendElements();
+        this.bindEvents();
     }
-    render(target) { ... }           // document.getElementById(target).append(...)
-}
-
-class LobbyPage extends UIComponent {
-    initializeElements() { ... }
-    setAttributes() { ... }
-    appendElements() { ... }
+    render(target) { ... }
 }
 ```
+
+Pages only put components together, for example `GamePage` renders `TopBar`, `Scoreboard`,
+`TurnBanner`, `Board` and `GameActions`.
 
 No `innerHTML` and no `alert()`. Text goes in with `textContent`, elements are created with
 `document.createElement()`, and messages use the `Modal` and `Toast` components.
@@ -104,21 +119,21 @@ No `innerHTML` and no `alert()`. Text goes in with `textContent`, elements are c
 
 | Requirement | Where |
 |---|---|
-| 3x3 grid, X and O, X goes first | `GamePage.js` (Board), `GameRules.getNextMark()` |
+| 3x3 grid, X and O, X goes first | `Board.js`, `GameRules.getNextMark()` |
 | Turns, valid moves only | `GameRules.getMoveError()`; wrong move = shake + toast |
 | Win / draw detection | `GameRules.checkWin()`, `checkDraw()`, `getOutcome()` |
-| No start until two players (lobby) | `LobbyPage.js`, `GameController.pollLobby()` |
-| Two instances in sync | `GameController` polls `board` / `check` every second |
-| Create / join with a key, user or auto key (UUID) | `HomePage.js`, `RoomKey.generate()` |
-| Room shown in game, turn indicator | `GamePage.js` top bar and turn banner |
-| Pop-ups: win, lose, draw, play again, quit, restart | `Modal` in `helpers.js`, `App.openResult()`, `confirmLeave()`, `confirmRestart()` |
+| No start until two players (lobby) | `LobbyPage.js`, `PlayerSync.pollLobby()` |
+| Two instances in sync | `Poller` + `PlayerSync` / `SpectatorSync` poll `board` / `check` every second |
+| Create with a generated UUID code, join with a key | `RoomForm.js`, `RoomKey.generate()` |
+| Room shown in game, turn indicator | `TopBar.js`, `TurnBanner.js` |
+| Pop-ups: win, lose, draw, play again, quit, restart | `ModalController.js` |
 | Play again with the same player | `GameController.playAgain()` (new round key `ROOM-R2` ...) |
-| Restart / reset mid-round | `GameController.restartRound()` + `handleRoundGone()` |
-| Game ends when a player leaves (Leave button) | `leaveGame()`, `endSession()` |
-| Player can come back after a refresh or a closed tab | `SessionStore.js`, `resumeSavedSession()`, `rejoinSeat()` |
-| Opponent disconnected: 2-minute countdown, keep waiting or leave | `runHeartbeat()`, `checkOpponentHeartbeat()`, `keepWaiting()` |
-| Works in different browsers (players and spectator) | Room code is the only key: no cookies or sessions |
-| Scoreboard until a player leaves (+3) | `Scoreboard` in `helpers.js`; marks never swap, so scores follow each player |
-| Spectator view (+3) | Watch tab, `watchRoom()`, spectator follows rematches and restarts |
-| Responsive, no scrolling | Media queries 1024 / 768 / 480 / 360 px inside each CSS file (next to the rules they change), `100dvh` layout |
-| How to Play on the landing page | `HowToPlay` panel (desktop) and pop-up (mobile) |
+| Restart mid-round | `GameController.restartRound()`, `PlayerSync.handleRoundGone()` |
+| Game ends when a player leaves | `GameController.leaveGame()`, `endSession()` |
+| Come back after a refresh or a closed tab | `SessionResume.js`, `SessionStore.js` |
+| Save every move to the web service | `MoveRecorder.js`, `HistoryApi.saveMove()` |
+| History link, games table, moves in date order | `HomeHero.js`, `HistoryPage.js`, `GamesTable.js`, `MovesTable.js` |
+| Replay every 2 seconds with a Replay button | `ReplayBoard.js` |
+| Scoreboard until a player leaves | `Scoreboard.js` |
+| Spectator view | Watch tab, `GameController.watchRoom()`, `SpectatorSync.js` |
+| Responsive, no scrolling | media queries 1024 / 768 / 480 / 360 px, `100dvh` layout |

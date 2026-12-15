@@ -1,9 +1,3 @@
-/* =====================================================================
- Buttons (one base class + variants)
- .btn base, then .btn-primary, .btn-secondary, .btn-danger, .btn-ghost,
- .btn-small and .btn-block. Pressed buttons sink into their shadow.
- ===================================================================== */
-
 .btn {
   display: inline-flex;
   align-items: center;
@@ -37,7 +31,6 @@
   cursor: not-allowed;
 }
 
-/* Variants */
 .btn-primary {
   background: var(--color-gold);
   color: var(--color-ink);
@@ -68,7 +61,6 @@
   box-shadow: none;
 }
 
-/* Sizes */
 .btn-small {
   min-height: 36px;
   padding: var(--space-xs) var(--space-md);

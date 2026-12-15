@@ -1,17 +1,9 @@
-/* =====================================================================
- LobbyPage.js - the waiting room
+import { MARKS } from "../config/game.js?v=20261215a";
+import { TEXT } from "../config/text.js?v=20261215a";
+import { PlayerCard } from "../components/PlayerCard.js?v=20261215a";
+import { UIComponent, createButton } from "../components/UIComponent.js?v=20261215a";
 
- Shows the room code (with a Copy button), the two player slots and a
- status line. The game starts by itself once both players are in.
- Spectators wait here until the game in the room has started.
- ===================================================================== */
-
-import { MARKS, ROLES, TEXT } from "../utils/config.js?v=20261210d";
-import { PlayerCard, UIComponent } from "../utils/helpers.js?v=20261210d";
-
-// Waiting room: room code, the two player slots, and a status line.
 export class LobbyPage extends UIComponent {
-  //Create and initialize variables
   initializeElements() {
     this.container = document.createElement("section");
     this.card = document.createElement("div");
@@ -19,7 +11,7 @@ export class LobbyPage extends UIComponent {
     this.shareText = document.createElement("p");
     this.codeRow = document.createElement("div");
     this.codeText = document.createElement("strong");
-    this.copyButton = document.createElement("button");
+    this.copyButton = createButton(TEXT.COPY, ["btn-secondary", "btn-small"]);
     this.players = document.createElement("div");
     this.slotX = new PlayerCard({ mark: MARKS.X, showScore: false });
     this.versus = document.createElement("span");
@@ -27,10 +19,9 @@ export class LobbyPage extends UIComponent {
     this.statusRow = document.createElement("div");
     this.spinner = document.createElement("span");
     this.statusText = document.createElement("p");
-    this.cancelButton = document.createElement("button");
+    this.cancelButton = createButton(TEXT.LOBBY_CANCEL, ["btn-ghost"]);
   }
 
-  //Set attributes and properties for elements
   setAttributes() {
     this.container.id = "lobby-screen";
     this.container.classList.add("screen", "lobby-screen");
@@ -41,25 +32,17 @@ export class LobbyPage extends UIComponent {
     this.shareText.textContent = TEXT.LOBBY_SHARE;
     this.codeRow.classList.add("room-code-row");
     this.codeText.classList.add("room-code");
-    this.copyButton.type = "button";
-    this.copyButton.classList.add("btn", "btn-secondary", "btn-small");
-    this.copyButton.textContent = TEXT.COPY;
     this.players.classList.add("lobby-players");
     this.versus.classList.add("lobby-versus");
-    this.versus.textContent = "VS";
+    this.versus.textContent = TEXT.VERSUS;
     this.statusRow.classList.add("lobby-status");
     this.statusRow.setAttribute("aria-live", "polite");
     this.spinner.classList.add("spinner", "spinner-small");
     this.spinner.setAttribute("aria-hidden", "true");
-    this.cancelButton.type = "button";
-    this.cancelButton.classList.add("btn", "btn-ghost");
-    this.cancelButton.textContent = TEXT.LOBBY_CANCEL;
   }
 
-  //Append elements to build the DOM structure
   appendElements() {
     this.container.append(this.card);
-
     this.card.append(this.title);
     this.card.append(this.shareText);
 
@@ -79,40 +62,30 @@ export class LobbyPage extends UIComponent {
     this.card.append(this.cancelButton);
   }
 
-  //Add event listeners
   bindEvents() {
     this.copyButton.addEventListener("click", () => this.props.onCopy(this.codeText.textContent));
     this.cancelButton.addEventListener("click", () => this.props.onCancel());
   }
 
   update(state) {
-    const { role, baseKey, myMark, lobbyReady } = state;
-    const isSpectator = role === ROLES.SPECTATOR;
+    const { baseKey, myMark, lobbyReady } = state;
     const guestIn = lobbyReady || myMark === MARKS.O;
     this.codeText.textContent = baseKey;
-    this.shareText.hidden = isSpectator || myMark === MARKS.O;
-    this.copyButton.hidden = isSpectator;
-    this.slotX.update(this.getSlot(state, MARKS.X, !isSpectator));
-    this.slotO.update(this.getSlot(state, MARKS.O, !isSpectator && guestIn));
-    this.statusText.textContent = this.getStatus(isSpectator, lobbyReady);
+    this.shareText.hidden = myMark === MARKS.O;
+    this.slotX.update(LobbyPage.getSlot(state, MARKS.X, true));
+    this.slotO.update(LobbyPage.getSlot(state, MARKS.O, guestIn));
+    this.statusText.textContent = lobbyReady ? TEXT.LOBBY_READY : TEXT.LOBBY_HINT;
     this.spinner.hidden = lobbyReady;
     this.card.classList.toggle("is-ready", lobbyReady);
   }
 
-  getSlot(state, mark, isReady) {
+  static getSlot(state, mark, isReady) {
     const label = mark === MARKS.X ? TEXT.PLAYER_ONE : TEXT.PLAYER_TWO;
-    const you = mark === state.myMark ? ` (${TEXT.YOU})` : "";
+    const you = mark === state.myMark ? ` (${state.playerName || TEXT.YOU})` : "";
     return {
       name: `${label}${you}`,
       detail: isReady ? TEXT.LOBBY_JOINED : TEXT.LOBBY_WAITING,
       isReady,
     };
-  }
-
-  getStatus(isSpectator, lobbyReady) {
-    if (lobbyReady) {
-      return TEXT.LOBBY_READY;
-    }
-    return isSpectator ? TEXT.LOBBY_SPECTATOR : TEXT.LOBBY_HINT;
   }
 }

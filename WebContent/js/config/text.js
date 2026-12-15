@@ -1,84 +1,4 @@
-// When using VS Code Live Server, set it to 'http://localhost:8080/tictactoe/'.
-export const SERVER_ROOT_OVERRIDE = "";
-export const SERVER_PATH = "tictactoeserver";
-
-export const ENDPOINTS = Object.freeze({
-  CREATE: "createGame",
-  MOVE: "move",
-  RESET: "reset",
-  CHECK: "check",
-  BOARD: "board",
-});
-
-// Exact replies of the servlets.
-export const SERVER_REPLY = Object.freeze({
-  ALREADY_STARTED: "[GAME ALREADY STARTED]",
-  NOT_STARTED: "[GAME NOT YET STARTED]",
-  TAKEN: "[TAKEN]",
-  TRUE: "true",
-});
-
-// ---------------------------------------------------------------------
-// Game rules
-// ---------------------------------------------------------------------
-
-export const BOARD_SIZE = 3;
-export const CELL_COUNT = BOARD_SIZE * BOARD_SIZE;
-export const BOARD_SEPARATOR = ":";
-export const EMPTY = "";
-export const MARKS = Object.freeze({ X: "X", O: "O" });
-
-// Every row, column and diagonal as cell indexes (index = row * 3 + column).
-export const WIN_LINES = Object.freeze([
-  [0, 1, 2], [3, 4, 5], [6, 7, 8], // rows
-  [0, 3, 6], [1, 4, 7], [2, 5, 8], // columns
-  [0, 4, 8], [2, 4, 6],            // diagonals
-]);
-
-export const OUTCOME = Object.freeze({ PLAYING: "playing", WIN: "win", DRAW: "draw" });
-export const MOVE_ERROR = Object.freeze({ OVER: "over", TURN: "turn", TAKEN: "taken" });
-
-// ---------------------------------------------------------------------
-// Room key
-// ---------------------------------------------------------------------
-
-export const ROOM_KEY_MIN = 4;
-export const ROOM_KEY_MAX = 12;
-export const ROOM_KEY_PATTERN = /^[A-Z0-9]+$/;
-// Generated keys are the first 8 characters of a UUID, e.g. "3F9A1C7B".
-export const UUID_KEY_LENGTH = 8;
-// Every new round is a new server game: ROOM, ROOM-R2, ROOM-R3 ...
-export const ROUND_SEPARATOR = "-R";
-
-// ---------------------------------------------------------------------
-// Session
-// ---------------------------------------------------------------------
-
-export const ROLES = Object.freeze({ PLAYER: "player", SPECTATOR: "spectator" });
-
-export const PHASES = Object.freeze({
-  HOME: "home",
-  LOBBY: "lobby", // waiting for the second player
-  PLAYING: "playing",
-  ROUND_OVER: "roundOver", // win or draw, result pop-up
-  REMATCH_WAIT: "rematchWait", // I pressed Play again, waiting for opponent
-  RESTART_WAIT: "restartWait", // I restarted mid-round, waiting for opponent
-  ENDED: "ended", // opponent left
-});
-
-export const POLL_INTERVAL_MS = 1000;
-export const LOBBY_READY_MS = 1400; 
-export const RESULT_DELAY_MS = 1200; 
-export const HEARTBEAT_SEPARATOR = "-HB"; 
-export const AWAY_AFTER_MS = 6000; 
-export const RETURN_LIMIT_MS = 2 * 60 * 1000;
-export const TOAST_MS = 2600;
-export const MAX_FAILED_POLLS = 3;
-export const MAX_MISSED_POLLS = 8;
-
-// ---------------------------------------------------------------------
-// Text shown on screen
-// ---------------------------------------------------------------------
+import { PLAYER_NAME_MAX } from "./game.js?v=20261215a";
 
 export const TEXT = Object.freeze({
   APP_TITLE: "Tic Tac Toe",
@@ -88,6 +8,7 @@ export const TEXT = Object.freeze({
   TAB_JOIN: "Join",
   TAB_WATCH: "Watch",
   HOW_TO_PLAY: "How to Play",
+  HISTORY: "History",
   GOT_IT: "Got it!",
 
   COPY: "Copy",
@@ -95,11 +16,16 @@ export const TEXT = Object.freeze({
   ROOM: "Room",
   ROUND: "Round",
   DRAWS: "Draws",
+  WINS: "wins",
+  PLAYS: (mark) => `plays ${mark}`,
   YOU: "You",
   OPPONENT: "Opponent",
   PLAYER_ONE: "Player 1",
   PLAYER_TWO: "Player 2",
   SPECTATING: "Spectating",
+  VERSUS: "VS",
+  NAME_LABEL: "Your name",
+  NAME_PLACEHOLDER: "e.g. Alice",
 
   RESTART: "Restart",
   LEAVE: "Leave",
@@ -116,7 +42,6 @@ export const TEXT = Object.freeze({
   LOBBY_JOINED: "Ready!",
   LOBBY_READY: "Both players are ready. Starting...",
   LOBBY_HINT: "The game starts by itself once Player 2 joins.",
-  LOBBY_SPECTATOR: "Waiting for the game in this room to start...",
   LOBBY_CANCEL: "Cancel and go back",
 
   TURN_YOURS: "Your turn",
@@ -159,26 +84,45 @@ export const TEXT = Object.freeze({
   TOAST_JOINED_EXISTING: "Someone was waiting in that room, so you joined as Player 2 (O).",
   TOAST_RESTARTED: "Your opponent restarted the round.",
   TOAST_RESUMED: "Welcome back! You are in the same game again.",
-  TOAST_OPPONENT_BACK: "Your opponent is back!",
-  AWAY_TITLE: "Opponent disconnected",
-  AWAY_HINT: (time) => `Waiting for them to come back… ${time}`,
-  AWAY_EXPIRED_TITLE: "Opponent didn't come back",
-  AWAY_EXPIRED_MSG: "They have been gone for a while. You can keep waiting or leave the game.",
-  KEEP_WAITING: "Keep waiting",
   TOAST_REJOINED: "Welcome back! You got your seat back in this room.",
   TOAST_CONNECTION_LOST: "Connection lost. Trying again...",
   TOAST_CONNECTION_BACK: "Connected again.",
+
+  HISTORY_TITLE: "Game History",
+  BACK: "Back",
+  HISTORY_PLAYER: "Player",
+  PLAYER_ID: (id) => `Player ID: ${id}`,
+  HISTORY_NO_PLAYERS: "No players on this browser yet. Play a game first, then come back.",
+  HISTORY_LOADING: "Loading...",
+  HISTORY_GAMES: "Games",
+  HISTORY_MOVES: "Moves",
+  HISTORY_SELECT_GAME: "Choose a game to see its moves.",
+  COL_NUMBER: "#",
+  COL_GAME: "Game ID",
+  COL_PLAYER: "Player",
+  COL_SYMBOL: "Symbol",
+  COL_CELL: "Cell",
+  COL_DATE: "Date saved",
+  VIEW: "View",
+  PREV: "Prev",
+  NEXT: "Next",
+  PAGE_OF: (page, pages) => `Page ${page} of ${pages}`,
+  REPLAY: "Replay",
+  REPLAY_START: "Replay starts...",
+  REPLAY_STEP: (step, total) => `Move ${step} of ${total}`,
+  REPLAY_DONE: (total) => `Finished: ${total} moves`,
 });
 
 export const FORM_TEXT = Object.freeze({
   create: {
     title: "Create a room",
-    description: "You will be Player 1 (X) and go first. Leave the code empty to get a random one.",
-    label: "Room code (optional)",
-    placeholder: "e.g. ROOM42",
+    description: "You will be Player 1 (X) and go first. Press Generate to get your room code.",
+    label: "Room code",
+    placeholder: "Press Generate",
     submit: "Create room",
-    optional: true,
+    readOnly: true,
     allowGenerate: true,
+    askName: true,
     generate: "Generate",
   },
   join: {
@@ -187,8 +131,9 @@ export const FORM_TEXT = Object.freeze({
     label: "Room code",
     placeholder: "e.g. 3F9A1C7B",
     submit: "Join room",
-    optional: false,
+    readOnly: false,
     allowGenerate: false,
+    askName: true,
   },
   watch: {
     title: "Watch a game",
@@ -196,15 +141,16 @@ export const FORM_TEXT = Object.freeze({
     label: "Room code",
     placeholder: "e.g. 3F9A1C7B",
     submit: "Watch game",
-    optional: false,
+    readOnly: false,
     allowGenerate: false,
+    askName: false,
   },
 });
 
 export const HOW_TO_PLAY_STEPS = Object.freeze([
   {
     title: "Create a room",
-    text: "Press Create to get a room code (or type your own). You are X.",
+    text: "Type your name and press Generate to get a room code. You are X.",
   },
   {
     title: "Share the code",
@@ -214,19 +160,25 @@ export const HOW_TO_PLAY_STEPS = Object.freeze([
   { title: "Take turns", text: "X goes first. Tap an empty square on your turn." },
   { title: "Get three in a row", text: "Across, down or diagonal wins. A full board is a draw." },
   {
-    title: "Play again or leave",
-    text: "Scores add up each round. Leaving ends the game for both.",
+    title: "See your history",
+    text: "Every move is saved. Press History to see your games and replay them.",
   },
 ]);
 
 export const ERRORS = Object.freeze({
   KEY_REQUIRED: "Please enter a room code.",
-  KEY_TOO_SHORT: `Room codes are at least ${ROOM_KEY_MIN} characters.`,
-  KEY_TOO_LONG: `Room codes are at most ${ROOM_KEY_MAX} characters.`,
-  KEY_INVALID: "Use letters and numbers only.",
-  KEY_IN_USE: "That room is already full. Try another code.",
+  KEY_GENERATE: "Press Generate to get a room code.",
+  KEY_INVALID: "Room codes are 8 characters: numbers 0-9 and letters A-F.",
+  KEY_IN_USE: "That room is already full. Press Generate for a new code.",
   NO_ROOM: "No room found with that code. Check the code and try again.",
+  NO_LIVE_GAME: "No game is being played in that room right now.",
   ROOM_FULL: "That room already has two players. You can watch it instead.",
   SERVER_DOWN: "Cannot reach the game server. Is Payara running?",
   UNEXPECTED: "The server sent an unexpected reply. Please try again.",
+  NAME_REQUIRED: "Please enter your name.",
+  NAME_TOO_LONG: `Names are at most ${PLAYER_NAME_MAX} characters.`,
+  NAME_INVALID: "Names cannot contain commas or line breaks.",
+  HISTORY_OFFLINE: "Cannot reach the history service. Is it running on port 8081?",
+  HISTORY_UNEXPECTED: "The history service sent an unexpected reply.",
+  SAVE_UNSUPPORTED: "Moves cannot be saved here. Open the game at http://localhost:8080.",
 });

@@ -35,10 +35,18 @@
   color: var(--color-chalk-soft);
 }
 
+.home-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
 
 .how-to-button {
   display: none;
-  align-self: flex-start;
+}
+
+.history-button {
+  display: inline-flex;
 }
 
 .how-to-panel {
@@ -70,9 +78,6 @@
   transform: rotate(-0.6deg);
 }
 
-/* ---------------------------------------------------------------------
- Responsive
- --------------------------------------------------------------------- */
 @media (max-width: 1024px) {
   .how-to-panel .how-to-list {
     grid-template-columns: 1fr;
@@ -97,9 +102,13 @@
     display: none;
   }
 
-  .how-to-button {
+  .home-links {
+    justify-content: center;
+  }
+
+  .how-to-button,
+  .history-button {
     display: inline-flex;
-    align-self: center;
     min-height: 40px;
   }
 
@@ -108,7 +117,6 @@
   }
 }
 
-/* Smartphones */
 @media (max-width: 480px) {
   .home-tagline {
     font-size: var(--text-md);
@@ -119,14 +127,12 @@
   }
 }
 
-/* Very small screens (portrait mobile) */
 @media (max-width: 360px) {
   .home-title {
     font-size: 2.4rem;
   }
 }
 
-/* Short screens (landscape phones): hide extras so nothing needs scrolling */
 @media (max-height: 600px) and (min-width: 769px) {
   .how-to-panel {
     display: none;

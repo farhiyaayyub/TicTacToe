@@ -1,9 +1,3 @@
-/* =====================================================================
- Scoreboard: X / draws / O
- JS: Scoreboard in js/utils/helpers.js
- Used by: game screen (full) and the result pop-up (.is-compact)
- ===================================================================== */
-
 .scoreboard {
   display: flex;
   flex-direction: column;
@@ -24,7 +18,6 @@
   color: var(--color-chalk);
 }
 
-/* Compact: one row inside the result pop-up (sticky-note background) */
 .scoreboard.is-compact {
   flex-direction: row;
   align-items: center;
@@ -61,11 +54,6 @@
   color: var(--color-ink);
 }
 
-/* ---------------------------------------------------------------------
- Responsive
- --------------------------------------------------------------------- */
-
-/* Tablets: the full scoreboard also becomes one row */
 @media (max-width: 768px) {
   .scoreboard {
     flex-direction: row;
@@ -92,7 +80,6 @@
   }
 }
 
-/* Smartphones: tighter cards so "Opponent" fits next to the badge and score */
 @media (max-width: 480px) {
   .scoreboard .player-card,
   .scoreboard.is-compact .player-card {
@@ -104,7 +91,6 @@
     font-size: var(--text-xs);
   }
 
-  /* Pop-up is narrower: stack badge, name and score so names are not cut */
   .scoreboard.is-compact .player-card {
     flex-direction: column;
     padding: var(--space-xs);

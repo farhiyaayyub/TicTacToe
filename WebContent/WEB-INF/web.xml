@@ -1,90 +1,61 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--
-  web.xml - deployment settings of the WAR
-  Maps the instructor's servlets to /tictactoeserver/createGame, move, reset,
-  check and board (plus getImage and hello), sets the file types (MIME types),
-  and makes index.html the start page.
--->
+
 <web-app xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://java.sun.com/xml/ns/javaee 
+         xsi:schemaLocation="http://java.sun.com/xml/ns/javaee
               http://java.sun.com/xml/ns/javaee/web-app_2_5.xsd"
          version="2.5"
          xmlns="http://java.sun.com/xml/ns/javaee">
 
-  <!-- Servlets -->
-  
-  <servlet-mapping>
-    <servlet-name>getImage</servlet-name>
-    <url-pattern>/tictactoeserver/getImage</url-pattern>
-  </servlet-mapping>  
-  
-   <servlet>
-    <servlet-name>getImage</servlet-name>
-    <servlet-class>com.tic.tac.toe.server.GetImageServlet</servlet-class>
-  </servlet>
-  
-  <servlet-mapping>
-    <servlet-name>hello</servlet-name>
-    <url-pattern>/tictactoeserver/hello</url-pattern>
-  </servlet-mapping>  
-  
-  <servlet>
-    <servlet-name>hello</servlet-name>
-    <servlet-class>com.tic.tac.toe.server.HelloServlet</servlet-class>
-  </servlet>
-  
    <servlet-mapping>
     <servlet-name>createGame</servlet-name>
     <url-pattern>/tictactoeserver/createGame</url-pattern>
-  </servlet-mapping>  
-  
+  </servlet-mapping>
+
   <servlet>
     <servlet-name>createGame</servlet-name>
     <servlet-class>com.tic.tac.toe.server.CreateGameServlet</servlet-class>
   </servlet>
-  
+
     <servlet-mapping>
     <servlet-name>move</servlet-name>
     <url-pattern>/tictactoeserver/move</url-pattern>
-  </servlet-mapping>  
-  
+  </servlet-mapping>
+
   <servlet>
     <servlet-name>move</servlet-name>
     <servlet-class>com.tic.tac.toe.server.MoveGameServlet</servlet-class>
   </servlet>
-  
+
      <servlet-mapping>
     <servlet-name>reset</servlet-name>
     <url-pattern>/tictactoeserver/reset</url-pattern>
-  </servlet-mapping>  
-  
+  </servlet-mapping>
+
   <servlet>
     <servlet-name>reset</servlet-name>
     <servlet-class>com.tic.tac.toe.server.ResetGameServlet</servlet-class>
   </servlet>
-  
+
    <servlet-mapping>
     <servlet-name>check</servlet-name>
     <url-pattern>/tictactoeserver/check</url-pattern>
-  </servlet-mapping>  
-  
+  </servlet-mapping>
+
   <servlet>
     <servlet-name>check</servlet-name>
     <servlet-class>com.tic.tac.toe.server.CheckGameServlet</servlet-class>
   </servlet>
-  
+
      <servlet-mapping>
     <servlet-name>board</servlet-name>
     <url-pattern>/tictactoeserver/board</url-pattern>
-  </servlet-mapping>  
-  
+  </servlet-mapping>
+
   <servlet>
     <servlet-name>board</servlet-name>
     <servlet-class>com.tic.tac.toe.server.BoardServlet</servlet-class>
   </servlet>
 
-  
-   <!-- MIME mapping -->
 	 <mime-mapping>
 	 	<extension>csv</extension>
 	  	<mime-type>application/vnd.ms-excel</mime-type>
@@ -168,9 +139,8 @@
 	 <mime-mapping>
 	  	<extension>oth</extension>
 	  	<mime-type>application/vnd.oasis.opendocument.text-web</mime-type>
-	 </mime-mapping>	
-  
-  
+	 </mime-mapping>
+
 	 <mime-mapping>
 	  	<extension>woff2</extension>
 	  	<mime-type>font/woff2</mime-type>
@@ -180,7 +150,6 @@
 	  	<mime-type>image/svg+xml</mime-type>
 	 </mime-mapping>
 
-  <!-- Default page to serve: the Tic-Tac-Toe game (index.html) -->
   <welcome-file-list>
     <welcome-file>index.html</welcome-file>
   </welcome-file-list>

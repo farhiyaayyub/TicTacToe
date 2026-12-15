@@ -1,8 +1,3 @@
-/* =====================================================================
- Loading spinner
- Used by the lobby status and the waiting pop-ups (.spinner-small = lobby).
- ===================================================================== */
-
 .spinner {
   width: 2.6rem;
   height: 2.6rem;

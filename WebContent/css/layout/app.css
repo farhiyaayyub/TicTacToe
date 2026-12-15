@@ -1,14 +1,8 @@
-/* =====================================================================
- App layout: wooden frame, chalkboard and screen wrapper
- #app fills the window; .app is the chalkboard; .screen is one page.
- ===================================================================== */
-
 #app {
   height: 100%;
   padding: var(--frame);
 }
 
-/* The chalkboard inside the wooden frame */
 .app {
   position: relative;
   height: 100%;
