@@ -246,9 +246,9 @@ export class GameController extends EventTarget {
   }
 
   recordMove(roundKey, location) {
-    const { playerId, playerName, myMark } = this.state;
+    const { playerId, myMark } = this.state;
     this.recorder
-      .record({ roundKey, playerId, playerName, symbol: myMark, location })
+      .record({ roundKey, playerId, symbol: myMark, location })
       .then((result) => this.handleSaveResult(result));
   }
 

@@ -1,7 +1,9 @@
+import { MARKS } from "../config/game.js?v=20261215e";
 import { TEXT } from "../config/text.js?v=20261215e";
 import { UIComponent } from "./UIComponent.js?v=20261215e";
 
 const COLUMNS = [TEXT.COL_NUMBER, TEXT.COL_PLAYER, TEXT.COL_SYMBOL, TEXT.COL_CELL, TEXT.COL_DATE];
+const PLAYER_NAMES = Object.freeze({ [MARKS.X]: TEXT.PLAYER_ONE, [MARKS.O]: TEXT.PLAYER_TWO });
 
 export class MovesTable extends UIComponent {
   initializeElements() {
@@ -33,7 +35,8 @@ export class MovesTable extends UIComponent {
 
   static createRow(move, number) {
     const row = document.createElement("tr");
-    const values = [String(number), move.playerName, move.symbol, String(move.location), move.datesave];
+    const player = PLAYER_NAMES[move.symbol] || move.playerid;
+    const values = [String(number), player, move.symbol, String(move.location), move.datesave];
     values.forEach((value) => {
       const cell = document.createElement("td");
       cell.textContent = value;
