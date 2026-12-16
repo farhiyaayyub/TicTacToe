@@ -16,12 +16,13 @@ export const SERVER_REPLY = Object.freeze({
   TRUE: "true",
 });
 
-export const HISTORY_API_ROOT = "http://localhost:8081/api/v1";
+export const HISTORY_API_ROOT = "http://localhost:8081/rest";
 
 export const HISTORY_PATHS = Object.freeze({
-  SAVE: "games/save",
+  SAVE: "game/save",
+  GAME: "game",
+  PLAYER: "player",
   GAMES: "games",
-  PLAYERS: "players",
 });
 
 export const HISTORY_PAGE_SIZE = 5;

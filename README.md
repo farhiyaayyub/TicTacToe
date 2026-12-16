@@ -6,7 +6,7 @@ also saved to the Tic Tac Toe Web Service (game history), which runs separately 
 
 ## Run it
 
-1. Start the Tic Tac Toe Web Service on port 8081 (`http://localhost:8081/api/v1/health` returns
+1. Start the Tic Tac Toe Web Service on port 8081 (`http://localhost:8081/rest/health` returns
    `{"msg":"OK"}`).
 2. Deploy **`TicTacToeServer 3.war`** (the game servlets and this web app) on Payara 5 with
    Java 8. Any context root works, for example `tictactoe` or `TicTacToeServer_3`.
@@ -42,10 +42,10 @@ The game still works when the web service is down: moves are not saved and one m
   that seat is played.
 - Each round is one game. Its `gameid` is a UUID version 5 made from the round key (room code
   and round number), so both players save to the same game without asking the server.
-- After the servlet accepts a move, the player who made it calls `POST /api/v1/games/save`.
+- After the servlet accepts a move, the player who made it calls `POST /rest/game/save`.
   Spectators never save.
-- The History screen calls `GET /api/v1/players/{playerid}/games` (5 per page) and
-  `GET /api/v1/games/{gameid}`, and shows the service's `msg` when a call fails.
+- The History screen calls `GET /rest/player/{playerid}/games` (5 per page) and
+  `GET /rest/game/{gameid}`, and shows the service's `msg` when a call fails.
 
 ## Leaving the game
 
