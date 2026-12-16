@@ -13,11 +13,11 @@ export class HistoryApi {
   getPlayerGames(playerId, page, size) {
     const query = new URLSearchParams({ page, size }).toString();
     const id = encodeURIComponent(playerId);
-    return this.request(`${HISTORY_PATHS.PLAYER}/${id}/${HISTORY_PATHS.GAMES}?${query}`);
+    return this.request(`${HISTORY_PATHS.PLAYERS}/${id}/${HISTORY_PATHS.GAMES}?${query}`);
   }
 
   getGameMoves(gameId) {
-    return this.request(`${HISTORY_PATHS.GAME}/${encodeURIComponent(gameId)}`);
+    return this.request(`${HISTORY_PATHS.GAMES}/${encodeURIComponent(gameId)}`);
   }
 
   async request(path, options = {}) {
