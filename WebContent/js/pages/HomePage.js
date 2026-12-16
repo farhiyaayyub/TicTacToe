@@ -5,11 +5,11 @@ import { UIComponent } from "../components/UIComponent.js";
 export class HomePage extends UIComponent {
   initializeElements() {
     this.container = document.createElement("section");
-    this.hero = new HomeHero({
-      onHowToPlay: () => this.props.onHowToPlay(),
+    this.hero = new HomeHero({ onHowToPlay: () => this.props.onHowToPlay() });
+    this.roomForm = new RoomForm({
+      onSubmit: (mode, key) => this.props.onSubmit(mode, key),
       onHistory: () => this.props.onHistory(),
     });
-    this.roomForm = new RoomForm({ onSubmit: (mode, key) => this.props.onSubmit(mode, key) });
   }
 
   setAttributes() {

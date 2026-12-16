@@ -1,6 +1,7 @@
 import { ROOM_KEY_LENGTH } from "../config/game.js";
 import { FORM_TEXT, TEXT } from "../config/text.js";
 import { RoomKey } from "../game/RoomKey.js";
+import { createHistoryIcon } from "./icons.js";
 import { UIComponent, createButton } from "./UIComponent.js";
 
 const MODES = ["create", "join", "watch"];
@@ -26,6 +27,7 @@ export class RoomForm extends UIComponent {
     this.generateButton = createButton(FORM_TEXT.create.generate, ["btn-secondary"]);
     this.errorText = document.createElement("p");
     this.submitButton = document.createElement("button");
+    this.historyButton = createButton(TEXT.HISTORY, ["btn-amber", "btn-block", "history-button"]);
   }
 
   setAttributes() {
@@ -61,6 +63,7 @@ export class RoomForm extends UIComponent {
     this.errorText.setAttribute("role", "alert");
     this.submitButton.type = "submit";
     this.submitButton.classList.add("btn", "btn-primary", "btn-block");
+    this.historyButton.prepend(createHistoryIcon());
   }
 
   appendElements() {
@@ -76,9 +79,11 @@ export class RoomForm extends UIComponent {
     this.inputRow.append(this.generateButton);
     this.form.append(this.errorText);
     this.form.append(this.submitButton);
+    this.container.append(this.historyButton);
   }
 
   bindEvents() {
+    this.historyButton.addEventListener("click", () => this.props.onHistory());
     this.tabButtons.forEach((button) => {
       button.addEventListener("click", () => this.showMode(button.dataset.mode));
     });

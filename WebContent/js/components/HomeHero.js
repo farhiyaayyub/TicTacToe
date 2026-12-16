@@ -12,7 +12,6 @@ export class HomeHero extends UIComponent {
     this.tagline = document.createElement("p");
     this.links = document.createElement("div");
     this.howToButton = createButton(TEXT.HOW_TO_PLAY, ["btn-ghost", "how-to-button"]);
-    this.historyButton = createButton(TEXT.HISTORY, ["btn-ghost", "history-button"]);
     this.howToPanel = document.createElement("div");
     this.howToTitle = document.createElement("h2");
     this.howToPlay = new HowToPlay();
@@ -43,7 +42,6 @@ export class HomeHero extends UIComponent {
     this.container.append(this.tagline);
     this.container.append(this.links);
     this.links.append(this.howToButton);
-    this.links.append(this.historyButton);
 
     this.container.append(this.howToPanel);
     this.howToPanel.append(this.howToTitle);
@@ -52,6 +50,5 @@ export class HomeHero extends UIComponent {
 
   bindEvents() {
     this.howToButton.addEventListener("click", () => this.props.onHowToPlay());
-    this.historyButton.addEventListener("click", () => this.props.onHistory());
   }
 }

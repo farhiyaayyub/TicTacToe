@@ -84,7 +84,8 @@ WebContent/
     ├── pages/                 HomePage, LobbyPage, GamePage, HistoryPage
     ├── components/            UIComponent (base class), Board, TopBar, TurnBanner,
     │                          GameActions, Scoreboard, PlayerCard, HomeHero, RoomForm,
-    │                          HowToPlay, Modal, Toast, GamesTable, MovesTable, ReplayBoard
+    │                          HowToPlay, Modal, Toast, GamesTable, MovesTable, ReplayBoard,
+    │                          icons (SVG icons built with createElementNS)
     ├── game/
     │   ├── GameController.js  game state and actions (create, join, watch, play, leave,
     │   │                      tab close)
@@ -141,7 +142,7 @@ No `innerHTML` and no `alert()`. Text goes in with `textContent`, elements are c
 | Game ends when a player leaves | `GameController.leaveGame()`, `endSession()` |
 | Game ends when a player closes the tab | `GameController.handlePageHide()`, `ServletApi.resetGameOnExit()` |
 | Save every move to the web service | `MoveRecorder.js`, `HistoryApi.saveMove()` |
-| History link, games table, moves in date order | `HomeHero.js`, `HistoryPage.js`, `GamesTable.js`, `MovesTable.js` |
+| History link, games table, moves in date order | `RoomForm.js`, `HistoryPage.js`, `GamesTable.js`, `MovesTable.js` |
 | Replay every 2 seconds with a Replay button | `ReplayBoard.js` |
 | Scoreboard until a player leaves | `Scoreboard.js` |
 | Spectator view | Watch tab, `GameController.watchRoom()`, `SpectatorSync.js` |
