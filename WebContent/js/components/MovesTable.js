@@ -35,7 +35,7 @@ export class MovesTable extends UIComponent {
 
   static createRow(move, number) {
     const row = document.createElement("tr");
-    const player = PLAYER_NAMES[move.symbol] || move.playerid;
+    const player = move.playerName || PLAYER_NAMES[move.symbol] || move.playerid;
     const values = [String(number), player, move.symbol, String(move.location), move.datesave];
     values.forEach((value) => {
       const cell = document.createElement("td");

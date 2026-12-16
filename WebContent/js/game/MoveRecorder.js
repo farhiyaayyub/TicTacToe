@@ -18,7 +18,7 @@ export class MoveRecorder {
     return result.ok && Boolean(result.data) && Array.isArray(result.data.list) && result.data.list.length > 0;
   }
 
-  async record({ roundKey, playerId, symbol, location }) {
+  async record({ roundKey, playerId, playerName, symbol, location }) {
     const datesave = formatDateTime(new Date());
     let gameid = null;
     try {
@@ -32,6 +32,7 @@ export class MoveRecorder {
     return this.historyApi.saveMove({
       gameid,
       playerid: playerId,
+      playerName,
       symbol,
       location,
       datesave,

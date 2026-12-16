@@ -42,8 +42,10 @@ The game still works when the web service is down: moves are not saved and one m
   that seat is played.
 - Each round is one game. Its `gameid` is a UUID version 5 made from the round key (room code
   and round number), so both players save to the same game without asking the server.
-- After the servlet accepts a move, the player who made it calls `POST /api/v1/games/save`.
-  Spectators never save.
+- After the servlet accepts a move, the player who made it calls `POST /api/v1/games/save` with
+  `gameid`, `playerid`, `playerName` ("Player 1" or "Player 2"), `symbol`, `location` and
+  `datesave`. Spectators never save.
+- The moves table shows the `playerName` returned by `GET /api/v1/games/{gameid}`.
 - The History screen calls `GET /api/v1/players/{playerid}/games` (5 per page) and
   `GET /api/v1/games/{gameid}`, and shows the service's `msg` when a call fails.
 
