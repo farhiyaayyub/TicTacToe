@@ -35,6 +35,25 @@
   color: var(--color-ink);
 }
 
+.tabs.history-tabs {
+  grid-template-columns: repeat(2, 1fr);
+  margin-bottom: 0;
+}
+
+.history-view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.history-view[hidden] {
+  display: none;
+}
+
+.history-room-form .form-error:empty {
+  display: none;
+}
+
 .history-player-panel {
   display: flex;
   flex-direction: column;

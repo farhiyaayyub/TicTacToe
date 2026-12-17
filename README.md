@@ -33,8 +33,10 @@ The game still works when the web service is down: moves are not saved and one m
 5. **Next**: *Play again* starts the next round with the same opponent. Scores add up.
    *Restart* clears the board mid-round. *Leave* ends the game for both.
 6. **Watch**: anyone can press *Watch* and type the code to see a game that is being played.
-7. **History**: press *History*, choose Player 1 or Player 2, and view their games. *View* shows the moves of
-   a game (oldest first) and replays them on a board, one move every 2 seconds.
+7. **History**: press *History*. *By player* lists the games of Player 1 or Player 2 from this
+   browser. *By room* takes a room code and lists every saved round of that room, from any
+   browser. *View* shows the moves of a game (oldest first) and replays them on a board, one move
+   every 2 seconds.
 
 ## Game history
 
@@ -46,8 +48,13 @@ The game still works when the web service is down: moves are not saved and one m
   `gameid`, `playerid`, `playerName` ("Player 1" or "Player 2"), `symbol`, `location` and
   `datesave`. Spectators never save.
 - The moves table shows the `playerName` returned by `GET /api/v1/games/{gameid}`.
-- The History screen calls `GET /api/v1/players/{playerid}/games` (5 per page) and
+- *By player* calls `GET /api/v1/players/{playerid}/games` (5 per page) and
   `GET /api/v1/games/{gameid}`, and shows the service's `msg` when a call fails.
+- *By room* needs no new endpoint. Because the `gameid` comes from the room code and round
+  number, the browser works out the `gameid` of round 1, 2, 3 ... and calls
+  `GET /api/v1/games/{gameid}` for each one. A round with moves is listed; a `404` means that
+  round has nothing saved. The search stops after 3 empty rounds in a row (a round can be empty
+  when it is restarted before any move) or at round 50. Each listed round is one game.
 
 ## Leaving the game
 
@@ -96,6 +103,7 @@ WebContent/
     │   ├── GameRules.js       win, draw, turn, valid moves
     │   ├── RoomKey.js         room code (UUID) and round keys
     │   ├── GameId.js          gameid (UUID v5) of a round
+    │   ├── RoomHistory.js     finds the saved rounds of a room code (History, By room)
     │   └── PlayerProfile.js   Player 1 / Player 2 playerid
     ├── api/
     │   ├── ServletApi.js      createGame, move, reset, check, board
@@ -143,6 +151,7 @@ No `innerHTML` and no `alert()`. Text goes in with `textContent`, elements are c
 | Game ends when a player closes the tab | `GameController.handlePageHide()`, `ServletApi.resetGameOnExit()` |
 | Save every move to the web service | `MoveRecorder.js`, `HistoryApi.saveMove()` |
 | History link, games table, moves in date order | `RoomForm.js`, `HistoryPage.js`, `GamesTable.js`, `MovesTable.js` |
+| History by player or by room code | `HistoryPage.js` tabs, `RoomHistory.findGames()` |
 | Replay every 2 seconds with a Replay button | `ReplayBoard.js` |
 | Scoreboard until a player leaves | `Scoreboard.js` |
 | Spectator view | Watch tab, `GameController.watchRoom()`, `SpectatorSync.js` |

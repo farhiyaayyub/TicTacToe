@@ -46,8 +46,9 @@ export class GamesTable extends UIComponent {
     this.nextButton.addEventListener("click", () => this.props.onPage(this.page + 1));
   }
 
-  update({ list, page, size, total }) {
+  update({ list, page, size, total, numberLabel = TEXT.COL_NUMBER }) {
     this.page = page;
+    this.headCells[0].textContent = numberLabel;
     const pages = Math.max(1, Math.ceil(total / size));
     const firstNumber = (page - 1) * size + 1;
     this.body.replaceChildren(...list.map((game, index) => this.createRow(game, firstNumber + index)));
@@ -63,7 +64,7 @@ export class GamesTable extends UIComponent {
     const idCell = document.createElement("td");
     const actionCell = document.createElement("td");
     const viewButton = createButton(TEXT.VIEW, ["btn-secondary", "btn-small"]);
-    numberCell.textContent = String(number);
+    numberCell.textContent = String(game.round || number);
     idCell.textContent = game.gameid;
     idCell.classList.add("history-id");
     row.dataset.gameId = game.gameid;
