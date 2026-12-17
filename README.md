@@ -63,6 +63,9 @@ The game still works when the web service is down: moves are not saved and one m
   be empty when it is restarted before any move) or at round 50.
 - *View* calls `GET /api/v1/games/{gameid}` and shows the moves in ascending `datesave` order,
   with the replay. When a call fails, the service's `msg` is shown.
+- History keeps no copy of the games or moves: every open, search and *View* asks the service
+  again (`cache: "no-store"`), and the service reads the record files on every request. A game
+  whose files are deleted from the records folder is gone the next time History is opened.
 
 ## Leaving the game
 
