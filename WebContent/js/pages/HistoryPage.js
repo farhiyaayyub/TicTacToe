@@ -9,12 +9,12 @@ import { PlayerProfile } from "../game/PlayerProfile.js";
 import { RoomHistory } from "../game/RoomHistory.js";
 import { RoomKey } from "../game/RoomKey.js";
 
+// Two views that each fit on one screen: the list of games, and one game (replay + moves).
 export class HistoryPage extends UIComponent {
   initializeElements() {
-    this.roomGames = [];
+    this.games = [];
     this.roomHistory = new RoomHistory(this.props.api);
-    this.recentRequest = 0;
-    this.gamesRequest = 0;
+    this.listRequest = 0;
     this.movesRequest = 0;
     this.container = document.createElement("section");
     this.card = document.createElement("div");
@@ -24,26 +24,29 @@ export class HistoryPage extends UIComponent {
     this.subtitle = document.createElement("p");
     this.backButton = createButton(TEXT.BACK, ["btn-secondary", "btn-small", "history-back"]);
 
+    this.listView = document.createElement("div");
     this.roomForm = document.createElement("form");
     this.roomLabel = document.createElement("label");
     this.roomRow = document.createElement("div");
     this.roomInput = document.createElement("input");
     this.searchButton = document.createElement("button");
     this.roomError = document.createElement("p");
-
-    this.recentBlock = document.createElement("div");
-    this.recentTitle = document.createElement("h3");
-    this.recentList = document.createElement("div");
-    this.recentStatus = document.createElement("p");
-
-    this.statusText = document.createElement("p");
+    this.listHead = document.createElement("div");
+    this.listTitle = document.createElement("h3");
+    this.mineButton = createButton(TEXT.HISTORY_SHOW_MINE, ["btn-secondary", "btn-small"]);
+    this.listStatus = document.createElement("p");
     this.gamesTable = new GamesTable({
-      onPage: (page) => this.showRoomPage(page),
-      onSelect: (gameId) => this.loadMoves(gameId),
+      showRoom: true,
+      onPage: (page) => this.showPage(page),
+      onSelect: (gameId) => this.openGame(gameId),
     });
-    this.movesBlock = document.createElement("div");
+
+    this.gameView = document.createElement("div");
+    this.gameHead = document.createElement("div");
+    this.listButton = createButton(TEXT.HISTORY_ALL_GAMES, ["btn-secondary", "btn-small"]);
     this.movesTitle = document.createElement("h3");
     this.movesStatus = document.createElement("p");
+    this.gameBody = document.createElement("div");
     this.replay = new ReplayBoard({ onStep: (step) => this.movesTable.markStep(step) });
     this.movesTable = new MovesTable();
   }
@@ -58,6 +61,7 @@ export class HistoryPage extends UIComponent {
     this.subtitle.classList.add("history-intro");
     this.subtitle.textContent = TEXT.HISTORY_SUBTITLE;
 
+    this.listView.classList.add("history-view", "history-list");
     this.roomForm.classList.add("history-room-form");
     this.roomForm.noValidate = true;
     this.roomLabel.classList.add("form-label");
@@ -80,21 +84,19 @@ export class HistoryPage extends UIComponent {
     this.roomError.id = "history-room-error";
     this.roomError.classList.add("form-error");
     this.roomError.setAttribute("role", "alert");
+    this.listHead.classList.add("history-list-head");
+    this.listTitle.classList.add("history-subtitle");
+    this.mineButton.hidden = true;
+    this.listStatus.classList.add("history-status", "history-list-status");
+    this.listStatus.setAttribute("role", "status");
 
-    this.recentBlock.classList.add("history-recent");
-    this.recentTitle.classList.add("history-subtitle");
-    this.recentTitle.textContent = TEXT.HISTORY_RECENT;
-    this.recentList.classList.add("history-recent-list");
-    this.recentStatus.classList.add("history-status");
-    this.recentStatus.setAttribute("role", "status");
-
-    this.statusText.classList.add("history-status");
-    this.statusText.setAttribute("role", "status");
-    this.movesBlock.classList.add("history-block", "history-moves");
-    this.movesBlock.hidden = true;
+    this.gameView.classList.add("history-view", "history-game");
+    this.gameView.hidden = true;
+    this.gameHead.classList.add("history-list-head");
     this.movesTitle.classList.add("history-subtitle");
     this.movesStatus.classList.add("history-status");
     this.movesStatus.setAttribute("role", "status");
+    this.gameBody.classList.add("history-game-body");
   }
 
   appendElements() {
@@ -105,30 +107,33 @@ export class HistoryPage extends UIComponent {
     this.titleGroup.append(this.subtitle);
     this.header.append(this.backButton);
 
-    this.card.append(this.roomForm);
+    this.card.append(this.listView);
+    this.listView.append(this.roomForm);
     this.roomForm.append(this.roomLabel);
     this.roomForm.append(this.roomRow);
     this.roomRow.append(this.roomInput);
     this.roomRow.append(this.searchButton);
     this.roomForm.append(this.roomError);
+    this.listView.append(this.listHead);
+    this.listHead.append(this.listTitle);
+    this.listHead.append(this.mineButton);
+    this.listView.append(this.listStatus);
+    this.gamesTable.render(this.listView);
 
-    this.card.append(this.recentBlock);
-    this.recentBlock.append(this.recentTitle);
-    this.recentBlock.append(this.recentList);
-    this.recentBlock.append(this.recentStatus);
-
-    this.card.append(this.statusText);
-    this.gamesTable.render(this.card);
-
-    this.card.append(this.movesBlock);
-    this.movesBlock.append(this.movesTitle);
-    this.movesBlock.append(this.movesStatus);
-    this.replay.render(this.movesBlock);
-    this.movesTable.render(this.movesBlock);
+    this.card.append(this.gameView);
+    this.gameView.append(this.gameHead);
+    this.gameHead.append(this.movesTitle);
+    this.gameHead.append(this.listButton);
+    this.gameView.append(this.movesStatus);
+    this.gameView.append(this.gameBody);
+    this.replay.render(this.gameBody);
+    this.movesTable.render(this.gameBody);
   }
 
   bindEvents() {
     this.backButton.addEventListener("click", () => this.goBack());
+    this.mineButton.addEventListener("click", () => this.loadMyGames());
+    this.listButton.addEventListener("click", () => this.showList());
     this.roomInput.addEventListener("input", () => {
       this.roomInput.value = this.roomInput.value.toUpperCase();
       this.showRoomError("");
@@ -145,58 +150,24 @@ export class HistoryPage extends UIComponent {
   }
 
   open() {
-    this.clearResults();
     this.roomInput.value = "";
     this.showRoomError("");
-    this.statusText.hidden = true;
-    this.loadRecentRooms();
+    this.showList();
+    this.loadMyGames();
   }
 
-  async loadRecentRooms() {
-    const request = ++this.recentRequest;
-    this.recentBlock.hidden = true;
-    this.recentList.replaceChildren();
-    const result = await this.roomHistory.findRecentRooms(PlayerProfile.allIds());
-    if (request !== this.recentRequest) {
-      return;
+  // The games of the players of this browser: GET /players/{playerid}/games.
+  async loadMyGames() {
+    this.roomInput.value = "";
+    this.showRoomError("");
+    const result = await this.loadList(TEXT.HISTORY_MY_GAMES, false,
+      () => this.roomHistory.findPlayerGames(PlayerProfile.allIds()));
+    if (result && result.ok && result.games.length === 0) {
+      this.listStatus.textContent = TEXT.HISTORY_NO_GAMES;
     }
-    if (!result.ok) {
-      this.recentStatus.textContent = result.msg;
-      this.recentStatus.hidden = false;
-      this.recentBlock.hidden = false;
-      return;
-    }
-    this.recentList.replaceChildren(...result.rooms.map((room) => this.createRoomButton(room)));
-    this.recentStatus.hidden = true;
-    this.recentBlock.hidden = result.rooms.length === 0;
   }
 
-  createRoomButton(room) {
-    const button = createButton(TEXT.HISTORY_RECENT_ROOM(room.key, room.rounds), ["btn-secondary", "btn-small"]);
-    button.dataset.room = room.key;
-    button.addEventListener("click", () => {
-      this.roomInput.value = room.key;
-      this.searchRoom();
-    });
-    return button;
-  }
-
-  markRoom(key) {
-    Array.from(this.recentList.children).forEach((button) => {
-      button.classList.toggle("is-selected", button.dataset.room === key);
-    });
-  }
-
-  clearResults() {
-    this.gamesRequest += 1;
-    this.movesRequest += 1;
-    this.roomGames = [];
-    this.replay.stop();
-    this.gamesTable.select("");
-    this.gamesTable.update({ list: [], page: 1, size: HISTORY_PAGE_SIZE, total: 0 });
-    this.movesBlock.hidden = true;
-  }
-
+  // The games of any room: GET /games/{gameid} for round 1, 2, 3 ...
   async searchRoom() {
     const key = RoomKey.normalize(this.roomInput.value);
     const error = RoomKey.validate(key);
@@ -204,38 +175,54 @@ export class HistoryPage extends UIComponent {
     if (error) {
       return;
     }
-    this.clearResults();
-    this.markRoom(key);
-    const request = ++this.gamesRequest;
-    this.statusText.hidden = false;
-    this.statusText.textContent = TEXT.HISTORY_LOADING;
     this.searchButton.disabled = true;
-    const result = await this.roomHistory.findGames(key);
+    const result = await this.loadList(TEXT.HISTORY_ROOM_GAMES(key), true,
+      () => this.roomHistory.findGames(key));
     this.searchButton.disabled = false;
-    if (request !== this.gamesRequest) {
-      return;
+    if (result && result.ok && result.games.length === 0) {
+      this.listStatus.textContent = TEXT.HISTORY_ROOM_EMPTY(key);
     }
-    if (!result.ok) {
-      this.statusText.textContent = result.msg;
-      return;
-    }
-    if (result.games.length === 0) {
-      this.statusText.textContent = TEXT.HISTORY_ROOM_EMPTY(key);
-      return;
-    }
-    this.roomGames = result.games;
-    this.showRoomPage(1);
-    this.statusText.hidden = true;
   }
 
-  showRoomPage(page) {
+  async loadList(title, isRoom, find) {
+    const request = ++this.listRequest;
+    this.showList();
+    this.games = [];
+    this.showPage(1);
+    this.listTitle.textContent = title;
+    this.mineButton.hidden = !isRoom;
+    this.listStatus.hidden = false;
+    this.listStatus.textContent = TEXT.HISTORY_LOADING;
+    const result = await find();
+    if (request !== this.listRequest) {
+      return null;
+    }
+    if (!result.ok) {
+      this.listStatus.textContent = result.msg;
+      return result;
+    }
+    this.games = result.games;
+    this.showPage(1);
+    this.listStatus.hidden = this.games.length > 0;
+    return result;
+  }
+
+  showPage(page) {
     const start = (page - 1) * HISTORY_PAGE_SIZE;
     this.gamesTable.update({
-      list: this.roomGames.slice(start, start + HISTORY_PAGE_SIZE),
+      list: this.games.slice(start, start + HISTORY_PAGE_SIZE),
       page,
       size: HISTORY_PAGE_SIZE,
-      total: this.roomGames.length,
+      total: this.games.length,
     });
+  }
+
+  showList() {
+    this.movesRequest += 1;
+    this.replay.stop();
+    this.gameView.hidden = true;
+    this.listView.hidden = false;
+    this.subtitle.hidden = false;
   }
 
   showRoomError(message) {
@@ -244,27 +231,33 @@ export class HistoryPage extends UIComponent {
     this.roomInput.setAttribute("aria-invalid", String(message !== ""));
   }
 
-  async loadMoves(gameId) {
+  // GET /games/{gameid}, then the moves in ascending datesave and the replay.
+  async openGame(gameId) {
     const request = ++this.movesRequest;
-    this.replay.stop();
     this.gamesTable.select(gameId);
-    this.movesBlock.hidden = false;
-    const game = this.roomGames.find((item) => item.gameid === gameId);
-    this.movesTitle.textContent = game ? TEXT.HISTORY_ROUND_MOVES(game.round) : TEXT.HISTORY_MOVES;
+    const game = this.games.find((item) => item.gameid === gameId);
+    this.listView.hidden = true;
+    this.subtitle.hidden = true;
+    this.gameView.hidden = false;
+    this.movesTitle.textContent = game && game.round
+      ? TEXT.HISTORY_ROUND_MOVES(game.room, game.round)
+      : TEXT.HISTORY_MOVES;
+    this.movesStatus.hidden = false;
     this.movesStatus.textContent = TEXT.HISTORY_LOADING;
     this.movesTable.update([]);
+    this.replay.stop();
+    this.replay.load([]);
+    this.replay.stop();
     const result = await this.props.api.getGameMoves(gameId);
     if (request !== this.movesRequest) {
       return;
     }
     if (!result.ok || !result.data || !Array.isArray(result.data.list)) {
       this.movesStatus.textContent = result.msg;
-      this.replay.load([]);
-      this.replay.stop();
       return;
     }
     const moves = HistoryPage.sortByDate(result.data.list);
-    this.movesStatus.textContent = "";
+    this.movesStatus.hidden = true;
     this.movesTable.update(moves);
     this.replay.load(moves);
   }

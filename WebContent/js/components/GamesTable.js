@@ -1,16 +1,19 @@
 import { TEXT } from "../config/text.js";
 import { UIComponent, createButton } from "./UIComponent.js";
 
-const COLUMNS = [TEXT.COL_ROUND, TEXT.COL_GAME, ""];
+const NO_VALUE = "—";
 
 export class GamesTable extends UIComponent {
   initializeElements() {
     this.selectedId = "";
+    this.columns = this.props.showRoom
+      ? [TEXT.COL_ROOM, TEXT.COL_ROUND, TEXT.COL_GAME, ""]
+      : [TEXT.COL_ROUND, TEXT.COL_GAME, ""];
     this.container = document.createElement("div");
     this.table = document.createElement("table");
     this.head = document.createElement("thead");
     this.headRow = document.createElement("tr");
-    this.headCells = COLUMNS.map(() => document.createElement("th"));
+    this.headCells = this.columns.map(() => document.createElement("th"));
     this.body = document.createElement("tbody");
     this.pager = document.createElement("div");
     this.prevButton = createButton(TEXT.PREV, ["btn-secondary", "btn-small"]);
@@ -22,7 +25,7 @@ export class GamesTable extends UIComponent {
     this.container.classList.add("history-block");
     this.container.hidden = true;
     this.table.classList.add("history-table");
-    COLUMNS.forEach((label, index) => {
+    this.columns.forEach((label, index) => {
       this.headCells[index].textContent = label;
       this.headCells[index].scope = "col";
     });
@@ -60,18 +63,24 @@ export class GamesTable extends UIComponent {
 
   createRow(game) {
     const row = document.createElement("tr");
-    const roundCell = document.createElement("td");
-    const idCell = document.createElement("td");
+    const cells = [];
+    if (this.props.showRoom) {
+      cells.push(GamesTable.createCell(game.room || NO_VALUE));
+    }
+    cells.push(GamesTable.createCell(game.round ? String(game.round) : NO_VALUE));
+    const idCell = GamesTable.createCell(game.gameid);
+    idCell.classList.add("history-id");
+    idCell.title = game.gameid;
+    cells.push(idCell);
     const actionCell = document.createElement("td");
     const viewButton = createButton(TEXT.VIEW, ["btn-secondary", "btn-small"]);
-    roundCell.textContent = String(game.round);
-    idCell.textContent = game.gameid;
-    idCell.classList.add("history-id");
+    viewButton.addEventListener("click", () => this.props.onSelect(game.gameid));
+    actionCell.append(viewButton);
+    cells.push(actionCell);
+
     row.dataset.gameId = game.gameid;
     row.classList.toggle("is-selected", game.gameid === this.selectedId);
-    viewButton.addEventListener("click", () => this.props.onSelect(game.gameid));
-    row.append(roundCell, idCell, actionCell);
-    actionCell.append(viewButton);
+    row.append(...cells);
     return row;
   }
 
@@ -80,5 +89,11 @@ export class GamesTable extends UIComponent {
     Array.from(this.body.rows).forEach((row) => {
       row.classList.toggle("is-selected", row.dataset.gameId === gameId);
     });
+  }
+
+  static createCell(text) {
+    const cell = document.createElement("td");
+    cell.textContent = text;
+    return cell;
   }
 }

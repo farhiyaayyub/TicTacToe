@@ -1,4 +1,4 @@
-import { MAX_EMPTY_ROUNDS, MAX_RECENT_ROOMS, MAX_ROOM_ROUNDS } from "../config/game.js";
+import { MAX_EMPTY_ROUNDS, MAX_ROOM_ROUNDS } from "../config/game.js";
 import { ERRORS } from "../config/text.js";
 import { GameId } from "./GameId.js";
 import { GameRooms } from "./GameRooms.js";
@@ -11,6 +11,29 @@ export class RoomHistory {
     this.historyApi = historyApi;
   }
 
+  // Every saved game of the players of this browser, from GET /players/{playerid}/games.
+  // Newest first. Room and round come from GameRooms; games saved before it existed have none.
+  async findPlayerGames(playerIds) {
+    const savedIds = [];
+    for (const playerId of playerIds) {
+      const result = await this.historyApi.getPlayerGames(playerId);
+      if (result.status === NOT_FOUND) {
+        continue;
+      }
+      if (!result.ok || !result.data || !Array.isArray(result.data.list)) {
+        return { ok: false, msg: result.msg, games: [] };
+      }
+      result.data.list.forEach((game) => savedIds.push(game.gameid));
+    }
+
+    const saved = new Set(savedIds);
+    const rooms = GameRooms.read();
+    const known = Object.keys(rooms).reverse().filter((gameid) => saved.has(gameid));
+    const unknown = [...saved].filter((gameid) => !rooms[gameid]).reverse();
+    const games = [...known, ...unknown].map((gameid) => RoomHistory.describe(gameid, rooms[gameid]));
+    return { ok: true, games };
+  }
+
   async findGames(key) {
     const games = [];
     let emptyRounds = 0;
@@ -21,7 +44,7 @@ export class RoomHistory {
       }
       const result = await this.historyApi.getGameMoves(gameid);
       if (RoomHistory.hasMoves(result)) {
-        games.push({ gameid, round });
+        games.push({ gameid, room: key, round });
         emptyRounds = 0;
       } else if (result.status === NOT_FOUND) {
         emptyRounds += 1;
@@ -32,30 +55,11 @@ export class RoomHistory {
     return { ok: true, games };
   }
 
-  // Rooms played in this browser, newest first. The games come from
-  // GET /players/{playerid}/games; the room of each game is remembered by GameRooms.
-  async findRecentRooms(playerIds) {
-    const savedGameIds = new Set();
-    for (const playerId of playerIds) {
-      const result = await this.historyApi.getPlayerGames(playerId);
-      if (result.status === NOT_FOUND) {
-        continue;
-      }
-      if (!result.ok || !result.data || !Array.isArray(result.data.list)) {
-        return { ok: false, msg: result.msg, rooms: [] };
-      }
-      result.data.list.forEach((game) => savedGameIds.add(game.gameid));
+  static describe(gameid, roundKey) {
+    if (!roundKey) {
+      return { gameid, room: null, round: null };
     }
-
-    const rounds = new Map();
-    Object.entries(GameRooms.read()).reverse().forEach(([gameid, roundKey]) => {
-      if (savedGameIds.has(gameid)) {
-        const key = RoomKey.baseOf(roundKey);
-        rounds.set(key, (rounds.get(key) || 0) + 1);
-      }
-    });
-    const rooms = [...rounds].slice(0, MAX_RECENT_ROOMS).map(([key, count]) => ({ key, rounds: count }));
-    return { ok: true, rooms };
+    return { gameid, room: RoomKey.baseOf(roundKey), round: RoomKey.roundOf(roundKey) };
   }
 
   static async gameIdFor(key, round) {

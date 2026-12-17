@@ -33,10 +33,11 @@ The game still works when the web service is down: moves are not saved and one m
 5. **Next**: *Play again* starts the next round with the same opponent. Scores add up.
    *Restart* clears the board mid-round. *Leave* ends the game for both.
 6. **Watch**: anyone can press *Watch* and type the code to see a game that is being played.
-7. **History**: press *History*. *Your rooms* lists the rooms played in this browser; click one,
-   or type any room code. Every saved round of that room is listed (each round is one game).
-   *View* shows the moves of a game (oldest first) and
-   replays them on a board, one move every 2 seconds.
+7. **History**: press *History*. *Your games* is a table of every game saved from this browser
+   (each round is one game), newest first. You can also search any room code to list its rounds
+   in the same table (*Show your games* goes back). *View* opens the game: the moves (oldest
+   first) beside a board that replays them, one move every 2 seconds. *All games* goes back to the
+   list. Like the lobby, the page fits on one screen and does not scroll.
 
 ## Game history
 
@@ -48,19 +49,20 @@ The game still works when the web service is down: moves are not saved and one m
   `gameid`, `playerid`, `playerName` ("Player 1" or "Player 2"), `symbol`, `location` and
   `datesave`. Spectators never save.
 - The moves table shows the `playerName` returned by `GET /api/v1/games/{gameid}`.
-- History finds games by room code. Because the `gameid` comes from the room code and round
-  number, the browser works out the `gameid` of round 1, 2, 3 ... and calls
+- *Your games* calls `GET /api/v1/players/{playerid}/games` for the Player 1 and Player 2 ids of
+  this browser and lists **every returned game in a table** (Room, Round, Game ID, View), newest
+  first, 5 per page. A `404` means that player has no saved games yet.
+- The Room and Round columns come from the browser: when a move is saved, it also keeps which
+  round key the `gameid` belongs to (`localStorage`, key `ttt-game-rooms`), because a `gameid`
+  cannot be turned back into a room code. A game saved before this was added, or from another
+  browser, has no room there; it is still listed, with a dash in Room and Round.
+- *Search by room code* finds the games of any room. Because the `gameid` comes from the room
+  code and round number, the browser works out the `gameid` of round 1, 2, 3 ... and calls
   `GET /api/v1/games/{gameid}` for each one. A round with moves is listed (5 per page); a `404`
   means that round has nothing saved. The search stops after 3 empty rounds in a row (a round can
   be empty when it is restarted before any move) or at round 50.
-- *Your rooms* is for when the room code is forgotten. When a move is saved, the browser also
-  keeps which room the `gameid` belongs to (`localStorage`, key `ttt-game-rooms`). History calls
-  `GET /api/v1/players/{playerid}/games` for the Player 1 and Player 2 ids of this browser, keeps
-  the games the service has, and shows their room codes (newest first, up to 8). A `404` means
-  that player has no saved games yet. Games saved before this was added have no room, so they are
-  not listed; type their room code instead.
-- *View* calls `GET /api/v1/games/{gameid}` again and shows the moves. When a call fails, the
-  service's `msg` is shown.
+- *View* calls `GET /api/v1/games/{gameid}` and shows the moves in ascending `datesave` order,
+  with the replay. When a call fails, the service's `msg` is shown.
 
 ## Leaving the game
 
@@ -73,7 +75,7 @@ The game still works when the web service is down: moves are not saved and one m
 - If the browser crashes or the network drops, no `pagehide` is sent; the opponent can still
   press *Leave*.
 - Nothing about the game is kept in the browser. Only the two playerids (sent with every saved
-  move) and the room of each saved gameid (for *Your rooms*) are kept in `localStorage`.
+  move) and the room of each saved gameid (for *Your games*) are kept in `localStorage`.
 
 ## Project structure
 
@@ -109,7 +111,7 @@ WebContent/
     │   ├── GameRules.js       win, draw, turn, valid moves
     │   ├── RoomKey.js         room code (UUID) and round keys
     │   ├── GameId.js          gameid (UUID v5) of a round
-    │   ├── RoomHistory.js     finds the saved rounds of a room code and your rooms (History)
+    │   ├── RoomHistory.js     finds your games and the saved rounds of a room code (History)
     │   ├── GameRooms.js       remembers which room each saved gameid belongs to
     │   └── PlayerProfile.js   Player 1 / Player 2 playerid
     ├── api/
@@ -158,8 +160,8 @@ No `innerHTML` and no `alert()`. Text goes in with `textContent`, elements are c
 | Game ends when a player closes the tab | `GameController.handlePageHide()`, `ServletApi.resetGameOnExit()` |
 | Save every move to the web service | `MoveRecorder.js`, `HistoryApi.saveMove()` |
 | History link, games table, moves in date order | `RoomForm.js`, `HistoryPage.js`, `GamesTable.js`, `MovesTable.js` |
+| Games of the player in a table (`GET /players/{playerid}/games`) | *Your games*, `RoomHistory.findPlayerGames()`, `HistoryApi.getPlayerGames()`, `GamesTable.js` |
 | History by room code (one game per round) | `HistoryPage.js`, `RoomHistory.findGames()` |
-| Games of the player (`GET /players/{playerid}/games`) | *Your rooms*, `RoomHistory.findRecentRooms()`, `HistoryApi.getPlayerGames()` |
 | Replay every 2 seconds with a Replay button | `ReplayBoard.js` |
 | Scoreboard until a player leaves | `Scoreboard.js` |
 | Spectator view | Watch tab, `GameController.watchRoom()`, `SpectatorSync.js` |

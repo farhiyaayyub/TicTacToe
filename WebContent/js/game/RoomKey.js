@@ -28,4 +28,9 @@ export class RoomKey {
   static baseOf(roundKey) {
     return String(roundKey).split(ROUND_SEPARATOR)[0];
   }
+
+  static roundOf(roundKey) {
+    const round = Number(String(roundKey).split(ROUND_SEPARATOR)[1]);
+    return Number.isInteger(round) && round > 1 ? round : 1;
+  }
 }
