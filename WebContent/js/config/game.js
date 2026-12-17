@@ -21,6 +21,8 @@ export const ROUND_SEPARATOR = "-R";
 export const MAX_WATCH_ROUNDS = 20;
 export const MAX_ROOM_ROUNDS = 50;
 export const MAX_EMPTY_ROUNDS = 3;
+export const MAX_REMEMBERED_GAMES = 200;
+export const MAX_RECENT_ROOMS = 8;
 
 export const GAME_ID_NAMESPACE = "6f2c1d4e-8a3b-4c5d-9e7f-0a1b2c3d4e5f";
 

@@ -1,6 +1,8 @@
 import { TEXT } from "../config/text.js";
 import { UIComponent, createButton } from "./UIComponent.js";
 
+const COLUMNS = [TEXT.COL_ROUND, TEXT.COL_GAME, ""];
+
 export class GamesTable extends UIComponent {
   initializeElements() {
     this.selectedId = "";
@@ -8,7 +10,7 @@ export class GamesTable extends UIComponent {
     this.table = document.createElement("table");
     this.head = document.createElement("thead");
     this.headRow = document.createElement("tr");
-    this.headCells = [TEXT.COL_NUMBER, TEXT.COL_GAME, ""].map(() => document.createElement("th"));
+    this.headCells = COLUMNS.map(() => document.createElement("th"));
     this.body = document.createElement("tbody");
     this.pager = document.createElement("div");
     this.prevButton = createButton(TEXT.PREV, ["btn-secondary", "btn-small"]);
@@ -20,7 +22,7 @@ export class GamesTable extends UIComponent {
     this.container.classList.add("history-block");
     this.container.hidden = true;
     this.table.classList.add("history-table");
-    [TEXT.COL_NUMBER, TEXT.COL_GAME, ""].forEach((label, index) => {
+    COLUMNS.forEach((label, index) => {
       this.headCells[index].textContent = label;
       this.headCells[index].scope = "col";
     });
@@ -46,31 +48,29 @@ export class GamesTable extends UIComponent {
     this.nextButton.addEventListener("click", () => this.props.onPage(this.page + 1));
   }
 
-  update({ list, page, size, total, numberLabel = TEXT.COL_NUMBER }) {
+  update({ list, page, size, total }) {
     this.page = page;
-    this.headCells[0].textContent = numberLabel;
     const pages = Math.max(1, Math.ceil(total / size));
-    const firstNumber = (page - 1) * size + 1;
-    this.body.replaceChildren(...list.map((game, index) => this.createRow(game, firstNumber + index)));
+    this.body.replaceChildren(...list.map((game) => this.createRow(game)));
     this.pageText.textContent = TEXT.PAGE_OF(page, pages);
     this.prevButton.disabled = page <= 1;
     this.nextButton.disabled = page >= pages;
     this.container.hidden = list.length === 0;
   }
 
-  createRow(game, number) {
+  createRow(game) {
     const row = document.createElement("tr");
-    const numberCell = document.createElement("td");
+    const roundCell = document.createElement("td");
     const idCell = document.createElement("td");
     const actionCell = document.createElement("td");
     const viewButton = createButton(TEXT.VIEW, ["btn-secondary", "btn-small"]);
-    numberCell.textContent = String(game.round || number);
+    roundCell.textContent = String(game.round);
     idCell.textContent = game.gameid;
     idCell.classList.add("history-id");
     row.dataset.gameId = game.gameid;
     row.classList.toggle("is-selected", game.gameid === this.selectedId);
     viewButton.addEventListener("click", () => this.props.onSelect(game.gameid));
-    row.append(numberCell, idCell, actionCell);
+    row.append(roundCell, idCell, actionCell);
     actionCell.append(viewButton);
     return row;
   }

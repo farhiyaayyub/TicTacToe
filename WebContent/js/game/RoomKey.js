@@ -24,4 +24,8 @@ export class RoomKey {
   static forRound(baseKey, round) {
     return round === 1 ? baseKey : `${baseKey}${ROUND_SEPARATOR}${round}`;
   }
+
+  static baseOf(roundKey) {
+    return String(roundKey).split(ROUND_SEPARATOR)[0];
+  }
 }

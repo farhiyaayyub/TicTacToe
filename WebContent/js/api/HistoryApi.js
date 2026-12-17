@@ -10,10 +10,8 @@ export class HistoryApi {
     });
   }
 
-  getPlayerGames(playerId, page, size) {
-    const query = new URLSearchParams({ page, size }).toString();
-    const id = encodeURIComponent(playerId);
-    return this.request(`${HISTORY_PATHS.PLAYERS}/${id}/${HISTORY_PATHS.GAMES}?${query}`);
+  getPlayerGames(playerId) {
+    return this.request(`${HISTORY_PATHS.PLAYERS}/${encodeURIComponent(playerId)}/${HISTORY_PATHS.GAMES}`);
   }
 
   getGameMoves(gameId) {

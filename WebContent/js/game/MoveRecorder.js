@@ -1,6 +1,7 @@
 import { ERRORS } from "../config/text.js";
 import { formatDateTime } from "../utils/dates.js";
 import { GameId } from "./GameId.js";
+import { GameRooms } from "./GameRooms.js";
 
 export class MoveRecorder {
   constructor(historyApi) {
@@ -29,6 +30,7 @@ export class MoveRecorder {
     if (!gameid) {
       return { ok: false, msg: ERRORS.SAVE_UNSUPPORTED };
     }
+    GameRooms.remember(gameid, roundKey);
     return this.historyApi.saveMove({
       gameid,
       playerid: playerId,
